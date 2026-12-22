@@ -1,0 +1,53 @@
+# Contributing to Better-Civ
+
+All contributors must open a **pull request** targeting `main`, including for
+documentation changes. Only the repository owner may commit or push directly
+to `main`.
+
+## Start a change
+
+1. Check existing issues and pull requests for related work. For a large
+   change, such as a new game, view or data source, discuss the proposed
+   behavior in an issue before implementing it.
+2. Fork the repository if you need write access. In your clone, create a
+   branch from the latest `main` and keep it focused on one change.
+3. Install Node.js 24 (the version in `.nvmrc`) and pnpm 11.22 or later, then
+   run these commands from the repository root.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm check
+```
+
+`pnpm check` runs the Prettier check, ESLint, `vue-tsc`, the tests and a
+production build. `pnpm install` also sets up the Husky pre-commit hook, which
+formats and lints the staged files. Fix the cause when a hook fails: do not
+bypass it with `--no-verify`.
+
+## Verify your change
+
+Add a regression test for a bug fix and keep the coverage thresholds of
+`config/vitest.config.js`. Run `pnpm test:coverage` to check them.
+
+- **User interface**: check the change with `pnpm dev`. Every pushed branch
+  also gets a Vercel preview deployment.
+- **Text**: add every new string to each language in `src/i18n/messages.ts`.
+- **Data pipeline**: when you change `.scripts/`, run `pnpm type-check:scripts`.
+  `pnpm db:build:civ5` downloads the public civvapi data and writes generated
+  files that Git ignores: never commit them.
+- **Security headers**: when you add a remote origin (data, images, fonts),
+  update the Content Security Policy in `vercel.json` in the same pull request.
+
+## Open a pull request
+
+Use English and [Conventional Commits](https://www.conventionalcommits.org/)
+for commit messages. Push your branch and open a pull request against `main`.
+Include the following so reviewers can reproduce your results.
+
+- The problem, the proposed change and any related issue.
+- Steps to verify the behavior, including the expected result, and a
+  screenshot for a visual change.
+- Checks you ran, their results and any checks you skipped with the reason.
+
+Follow [SECURITY.md](SECURITY.md) for private vulnerability reports. Remove
+credentials and personal data from logs and screenshots before sharing them.
