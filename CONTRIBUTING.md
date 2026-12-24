@@ -29,14 +29,15 @@ bypass it with `--no-verify`.
 Add a regression test for a bug fix and keep the coverage thresholds of
 `config/vitest.config.js`. Run `pnpm test:coverage` to check them.
 
-- **User interface**: check the change with `pnpm dev`. Every pushed branch
-  also gets a Vercel preview deployment.
+- **User interface**: check the change with `pnpm dev`.
+- **Routes**: add every new client-side route to the `@routes` list in
+  `Caddyfile`, or a direct load answers with a 404 status.
 - **Text**: add every new string to each language in `src/i18n/messages.ts`.
 - **Data pipeline**: when you change `.scripts/`, run `pnpm type-check:scripts`.
   `pnpm db:build:civ5` downloads the public civvapi data and writes generated
   files that Git ignores: never commit them.
 - **Security headers**: when you add a remote origin (data, images, fonts),
-  update the Content Security Policy in `vercel.json` in the same pull request.
+  update the Content Security Policy in `Caddyfile` in the same pull request.
 
 ## Open a pull request
 

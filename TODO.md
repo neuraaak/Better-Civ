@@ -7,15 +7,10 @@ Overview of open work. Scope and acceptance criteria live in each issue.
 - [ ] [Validate and enforce the Content Security Policy (#33)](https://github.com/neuraaak/Better-Civ/issues/33).
       Review item 01-QUAL-008: check CSP reports on a deployment, resolve violations,
       then replace `Content-Security-Policy-Report-Only` with `Content-Security-Policy`.
-      No reporting endpoint exists yet, and `frame-ancestors` is not enforced: add
-      `X-Frame-Options: DENY` meanwhile.
+      No reporting endpoint exists yet. `X-Frame-Options: DENY` covers
+      `frame-ancestors` meanwhile.
 - [ ] [Dependabot queue blocked at 5 PRs; critical dev advisories (#39)](https://github.com/neuraaak/Better-Civ/issues/39).
       Merge the pending PRs, group updates, upgrade vitest 3 → 5 and eslint.
-
-## Fixes
-
-- [ ] [Direct load of an unknown path bypasses NotFoundView (#41)](https://github.com/neuraaak/Better-Civ/issues/41).
-      Vercel rewrites list four paths only; confirm on the deployment first.
 
 ## Standards
 
