@@ -1,6 +1,6 @@
 {
     "name": "better-civ",
-    "version": "2.5.1",
+    "version": "2.5.2",
     "description": "Une application web moderne pour explorer et comparer les civilisations de Civilization V",
     "private": true,
     "type": "module",

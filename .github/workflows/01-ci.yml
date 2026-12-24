@@ -107,8 +107,8 @@ jobs:
           path: coverage/
           retention-days: 7
 
-  # Always build: a PR whose Vite build breaks fails here, before Vercel ever
-  # sees it. The artifact is for inspection only — Vercel builds its own.
+  # Always build: a PR whose Vite build breaks fails here, before Coolify ever
+  # sees it. The artifact is for inspection only — Coolify builds its own.
   build:
     name: Build app
     needs: [install-deps]
