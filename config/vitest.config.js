@@ -16,7 +16,7 @@ export default defineConfig({
         coverage: {
             provider: 'v8',
             reporter: ['text', 'json', 'html'],
-            include: ['src/**/*.{ts,vue}'],
+            include: ['src/**/*.{ts,vue}', 'server/**/*.ts'],
             // Fail `test:coverage` if coverage regresses below these floors
             thresholds: {
                 lines: 90,
@@ -26,6 +26,8 @@ export default defineConfig({
             },
             exclude: [
                 'src/main.ts',
+                // Entry point: starts the server; its parts are tested one by one
+                'server/index.ts',
                 'node_modules/',
                 'dist/',
                 'tests/',

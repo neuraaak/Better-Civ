@@ -12,6 +12,10 @@ export default defineConfig({
     css: {
         postcss: resolve(__dirname, 'postcss.config.js'),
     },
+    // `pnpm dev:server` answers the API locally; Vite forwards it.
+    server: {
+        proxy: { '/api': 'http://localhost:3000' },
+    },
     build: {
         outDir: resolve(__dirname, '../dist'),
         emptyOutDir: true,

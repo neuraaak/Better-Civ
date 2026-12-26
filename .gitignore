@@ -19,6 +19,8 @@ pnpm-debug.log*
 
 # Fichiers et dossiers de cache
 .cache/
+# Base de données locale du serveur (DATA_DIR)
+.data/
 *.tsbuildinfo
 dist/
 temp/

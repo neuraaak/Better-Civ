@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises } from '@vue/test-utils';
 import { effectScope, ref, type EffectScope } from 'vue';
-import { fetchCivilizations } from '@/api/civDb';
+import { fetchCivilizations } from '@/api/civ5Client';
 import { clearCivilizationsCache, useCivilizations } from '@/composables/useCivilizations';
 import type { Lang } from '@/i18n/languages';
 
-vi.mock('@/api/civDb', () => ({ fetchCivilizations: vi.fn() }));
+vi.mock('@/api/civ5Client', () => ({ fetchCivilizations: vi.fn() }));
 
 describe('useCivilizations', () => {
     const fetchMock = vi.mocked(fetchCivilizations);

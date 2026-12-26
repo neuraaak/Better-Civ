@@ -58,6 +58,14 @@ export default [
         },
     },
     {
+        files: ['server/**/*.ts'],
+        languageOptions: {
+            globals: {
+                ...globals.node,
+            },
+        },
+    },
+    {
         files: ['tests/**/*.{ts,js}'],
         languageOptions: {
             globals: {

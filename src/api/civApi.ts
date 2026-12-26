@@ -1,7 +1,8 @@
 /**
  * Shape of the Civ V civilization payload, as published by civvapi
- * (https://github.com/eyefyre/civvapi) and mirrored by the SQLite artifact
- * `civDb.ts` reads. The rest of the app depends on this shape, not its source.
+ * (https://github.com/eyefyre/civvapi), mirrored by the SQLite artifact that
+ * `server/civ5.ts` reads and served by `/api/civ5/civilizations`. The rest of
+ * the app depends on this shape, not its source.
  */
 
 // TYPES
