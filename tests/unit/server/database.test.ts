@@ -155,7 +155,7 @@ describe('prepareDatabase', () => {
         const { manifest: announced } = published('announced');
 
         const prepared = await prepare(
-            fakeR2({ manifest: announced, bytes: encoder.encode('corrupted') })
+            fakeR2({ manifest: announced, bytes: encoder.encode('cut') })
         );
 
         expect(prepared).toMatchObject({ manifest, source: 'fallback' });
