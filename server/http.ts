@@ -119,44 +119,51 @@ async function fileSize(path: string): Promise<number | null> {
     }
 }
 
+/** Streams a regular file; false when it is missing, so the caller can answer 404. */
+async function sendFile(
+    request: IncomingMessage,
+    response: ServerResponse,
+    path: string,
+    status: number,
+    cacheControl?: string
+): Promise<boolean> {
+    const size = await fileSize(path);
+    if (size === null) return false;
+    response.statusCode = status;
+    response.setHeader(
+        'Content-Type',
+        CONTENT_TYPES[extname(path).toLowerCase()] ?? 'application/octet-stream'
+    );
+    response.setHeader('Content-Length', size);
+    if (cacheControl) response.setHeader('Cache-Control', cacheControl);
+    if (request.method === 'HEAD') {
+        response.end();
+        return true;
+    }
+    await new Promise<void>((done, fail) => {
+        const stream = createReadStream(path);
+        stream.on('error', fail);
+        response.on('close', () => {
+            stream.destroy();
+            done();
+        });
+        stream.pipe(response);
+    });
+    return true;
+}
+
+/** Vite puts a content hash in the names under /assets/; the HTML is never cached. */
+function cacheControlFor(pathname: string, isIndex: boolean): string | undefined {
+    if (pathname.startsWith('/assets/')) return 'public, max-age=31536000, immutable';
+    return isIndex ? 'no-cache' : undefined;
+}
+
 export function createRequestHandler({ distDir, civ5 }: HandlerOptions): Handler {
     const root = resolve(distDir);
     const indexPath = join(root, 'index.html');
     // The database never changes while the process runs: each language is
     // queried and serialized once.
     const bodies = new Map<Lang, string>();
-
-    async function sendFile(
-        request: IncomingMessage,
-        response: ServerResponse,
-        path: string,
-        status: number,
-        cacheControl?: string
-    ): Promise<boolean> {
-        const size = await fileSize(path);
-        if (size === null) return false;
-        response.statusCode = status;
-        response.setHeader(
-            'Content-Type',
-            CONTENT_TYPES[extname(path).toLowerCase()] ?? 'application/octet-stream'
-        );
-        response.setHeader('Content-Length', size);
-        if (cacheControl) response.setHeader('Cache-Control', cacheControl);
-        if (request.method === 'HEAD') {
-            response.end();
-            return true;
-        }
-        await new Promise<void>((done, fail) => {
-            const stream = createReadStream(path);
-            stream.on('error', fail);
-            response.on('close', () => {
-                stream.destroy();
-                done();
-            });
-            stream.pipe(response);
-        });
-        return true;
-    }
 
     /**
      * The app shell; the HTML is never cached, so a deployment shows at once.
@@ -190,12 +197,7 @@ export function createRequestHandler({ distDir, civ5 }: HandlerOptions): Handler
         if (decoded.includes('\0') || !path.startsWith(root + sep)) {
             return sendApp(request, response, 404);
         }
-        // Vite puts a content hash in the names under /assets/.
-        const cacheControl = pathname.startsWith('/assets/')
-            ? 'public, max-age=31536000, immutable'
-            : path === indexPath
-              ? 'no-cache'
-              : undefined;
+        const cacheControl = cacheControlFor(pathname, path === indexPath);
         const sent = await sendFile(request, response, path, 200, cacheControl);
         if (!sent) await sendApp(request, response, 404);
     }
