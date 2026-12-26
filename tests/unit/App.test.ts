@@ -2,12 +2,12 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import App from '@/App.vue';
-import { fetchCivilizations } from '@/api/civDb';
+import { fetchCivilizations } from '@/api/civ5Client';
 import { clearCivilizationsCache } from '@/composables/useCivilizations';
 import { useAppStore } from '@/stores/app';
 import { createTestRouter } from '../utils/router';
 
-vi.mock('@/api/civDb', () => ({ fetchCivilizations: vi.fn() }));
+vi.mock('@/api/civ5Client', () => ({ fetchCivilizations: vi.fn() }));
 
 // The header and the game view are lazy-loaded: wait for their dynamic imports to resolve
 const mountApp = async (path = '/civilization-5') => {

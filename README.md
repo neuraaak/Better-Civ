@@ -13,13 +13,16 @@ pnpm install --frozen-lockfile
 
 ## Development
 
+Run the API server and the Vite development server in two terminals:
+
 ```bash
+pnpm dev:server
 pnpm dev
 ```
 
-The development server is available at `http://localhost:5173`.
+The app is available at `http://localhost:5173`. Vite forwards `/api` to the API server on port 3000, which downloads the Civ V database from R2 into `.data/` on its first start (Node.js 24 runs its TypeScript directly).
 
-Use `pnpm preview` to serve the latest production build locally.
+To try the production server locally, run `pnpm build`, then `pnpm start` and open `http://localhost:3000`.
 
 ## Build
 
@@ -52,7 +55,7 @@ pnpm check
 
 - `pnpm lint` checks JavaScript, TypeScript, Vue, test, and configuration files.
 - `pnpm lint:fix` applies automatic lint fixes where possible.
-- `pnpm type-check` runs `vue-tsc` on the sources and the tests without emitting files.
+- `pnpm type-check` runs `vue-tsc` on the sources and the tests, and `tsc` on the server, without emitting files.
 - `pnpm format` rewrites supported files with Prettier; use `pnpm format:check` in CI or before committing.
 - `pnpm validate:quick` runs linting and type checking.
 - `pnpm check` runs formatting checks, linting, type checking, tests, and a production build.
@@ -69,7 +72,7 @@ pnpm clean
 
 `pnpm deps:check` lists available dependency updates, `pnpm deps:audit` checks known vulnerabilities, and `pnpm clean` removes generated build files. The `deps:update*` scripts update dependency ranges and should be reviewed before use.
 
-To rebuild the complete local Civ V dataset from the public civvapi source:
+To rebuild the Civ V database from scratch from the public civvapi source, for instance if the published copy were lost (this is a recovery tool, not a routine step):
 
 ```bash
 pnpm db:build:civ5
@@ -84,11 +87,37 @@ For the upcoming Civilization VI data integration, the planned source is
 
 ## Deployment
 
-The app runs on a self-hosted [Coolify](https://coolify.io) instance, which deploys every push to `main`. Coolify builds it with [Railpack](https://railpack.com): no Dockerfile and no environment variable. Railpack runs `pnpm build`, then serves `dist/` with Caddy.
+The app runs on a self-hosted [Coolify](https://coolify.io) instance, which deploys every push to `main`. Coolify builds it with [Railpack](https://railpack.com), without a Dockerfile: Railpack runs `pnpm build`, then starts the Node.js server of `server/` (`railpack.json`).
 
-`Caddyfile` holds the HTTP headers, the cache rules and the list of client-side routes. An unknown path loads the app's own not-found page with a 404 status. `/health` answers 200 for the container health check.
+The server has no dependency beyond Node.js. It answers:
 
-The Civ V database and its images stay on Cloudflare R2, at `repository.neuraaak.fr`. The bucket's CORS policy must allow the origin that serves the app, `https://better-civ.neuraaak.fr`.
+- `/api/civ5/civilizations?lang=<code>`: the civilization list of a language, read from the SQLite database with `node:sqlite`. Each language is queried once per process; the response carries an `ETag` built from the database digest.
+- `/health`: 200 for the container health check.
+- Everything else from `dist/`: the client-side routes load the app, and an unknown path loads it with a 404 status, so the router shows its not-found page. The files under `/assets/` are cached for a year.
+
+`server/http.ts` holds the HTTP headers, including the Content Security Policy, and the list of client-side routes. Responses go out uncompressed: Cloudflare compresses them.
+
+### Civ V database
+
+The database is published on Cloudflare R2, at `repository.neuraaak.fr/better-civ/civilization-5/`, with its manifest (size and SHA-256). At start-up the server compares that manifest with its cached copy in `DATA_DIR`:
+
+- unchanged: the cached copy is reused, nothing is downloaded;
+- changed: the new database is downloaded, checked against the manifest, then swapped in;
+- R2 unreachable, or a database announcing a schema this build cannot read: the cached copy keeps the site up.
+
+To publish a new database, upload it and its manifest to R2, then redeploy or restart the app. The browser never reads the database, so R2 needs no CORS rule for it; the images are loaded with `<img>` and need none either.
+
+### Coolify settings
+
+| Setting                       | Value                                                      |
+| ----------------------------- | ---------------------------------------------------------- |
+| Build pack                    | Railpack                                                   |
+| Port exposed and health check | `80`, path `/health`                                       |
+| Environment variables         | `PORT=80`, `DATA_DIR=/data` (also for preview deployments) |
+| Persistent storage            | volume mounted on `/data`                                  |
+| Watch paths                   | `!.github/**`, `!tests/**`, `!**/*.md`                     |
+
+Each preview deployment gets its own volume, empty at first: it downloads the database once.
 
 ## License
 
