@@ -84,7 +84,11 @@ For the upcoming Civilization VI data integration, the planned source is
 
 ## Deployment
 
-Vercel deploys through its Git integration: every pushed branch gets a preview deployment, and `main` goes to production. The build settings and HTTP headers live in `vercel.json`.
+The app runs on a self-hosted [Coolify](https://coolify.io) instance, which deploys every push to `main`. Coolify builds it with [Railpack](https://railpack.com): no Dockerfile and no environment variable. Railpack runs `pnpm build`, then serves `dist/` with Caddy.
+
+`Caddyfile` holds the HTTP headers, the cache rules and the list of client-side routes. An unknown path loads the app's own not-found page with a 404 status. `/health` answers 200 for the container health check.
+
+The Civ V database and its images stay on Cloudflare R2, at `repository.neuraaak.fr`. The bucket's CORS policy must allow the origin that serves the app, `https://better-civ.neuraaak.fr`.
 
 ## License
 

@@ -11,7 +11,7 @@ chain follows the shared `00`–`04` architecture; this repo uses the first thre
 ```
 
 There is no `03-publish` (the app is private, nothing goes to a registry) and
-no `04-docs` (no docs site). Vercel deploys `main` through its Git integration,
+no `04-docs` (no docs site). Coolify deploys `main` through its GitHub App,
 outside this cascade.
 
 Only `02-tag-sync` (push to `main`), `01-ci` (pull requests) and manual

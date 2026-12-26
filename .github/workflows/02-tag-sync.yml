@@ -12,8 +12,8 @@ name: 02 · Tag Sync
 #               → no tag ever created; CI gate + version resolution only
 #
 # No 03-publish / 04-docs in this repo: the app is private (nothing goes to a
-# registry) and has no docs site. Vercel deploys main through its Git
-# integration, independently of this cascade.
+# registry) and has no docs site. Coolify deploys main through its GitHub
+# App, independently of this cascade.
 #
 # This workflow does NOT bump the version — the human writes it in package.json.
 
