@@ -69,6 +69,26 @@ describe('createRequestHandler', () => {
             }
         );
 
+        it('accepts a trailing slash on a client route', async () => {
+            const response = await get('/civilization-5/');
+
+            expect(response.status).toBe(200);
+            expect(await response.text()).toBe(APP_HTML);
+        });
+
+        // Raw request paths: `URL` would read what follows `//` as a host name.
+        it.each([
+            ['//', 200],
+            ['/\\', 200],
+            ['//civilization-5', 200],
+            ['//example.com/civilization-5', 404],
+        ])('reads repeated leading slashes as one (%s)', async (path, expected) => {
+            const { status, body } = await rawGet(path);
+
+            expect(status).toBe(expected);
+            expect(body).toBe(APP_HTML);
+        });
+
         it("loads the app with a 404 status on an unknown path, for the router's not-found page", async () => {
             const response = await get('/terre-inexploree');
 
