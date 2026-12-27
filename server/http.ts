@@ -183,7 +183,8 @@ export function createRequestHandler({ distDir, civ5 }: HandlerOptions): Handler
         response: ServerResponse,
         pathname: string
     ): Promise<void> {
-        if (pathname === '/' || CLIENT_ROUTES.includes(pathname)) {
+        // The router accepts a trailing slash on its routes.
+        if (pathname === '/' || CLIENT_ROUTES.includes(pathname.replace(/\/$/, ''))) {
             return sendApp(request, response, 200);
         }
         let decoded: string;
@@ -232,7 +233,9 @@ export function createRequestHandler({ distDir, civ5 }: HandlerOptions): Handler
             for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
                 response.setHeader(name, value);
             }
-            const url = new URL(request.url ?? '/', 'http://localhost');
+            // `URL` reads a leading `//` (or `/\`) as a host name: keep a single slash.
+            const target = (request.url ?? '/').replace(/^[/\\]{2,}/, '/');
+            const url = new URL(target, 'http://localhost');
             if (request.method !== 'GET' && request.method !== 'HEAD') {
                 response.setHeader('Allow', 'GET, HEAD');
                 return sendJson(request, response, 405, { error: 'Method not allowed' });
