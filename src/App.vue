@@ -6,6 +6,7 @@
         <div class="page-inner">
             <HeaderComponent />
             <RouterView />
+            <FooterComponent />
         </div>
     </div>
 </template>
@@ -15,6 +16,7 @@
     // ##############
     import { defineAsyncComponent, watchEffect } from 'vue';
     import { useRoute } from 'vue-router';
+    import FooterComponent from './components/layout/FooterComponent.vue';
     import { DISPLAY_OPTIONS } from './data/displayOptions';
     import { htmlLang } from './i18n/languages';
     import { useAppStore } from './stores/app';
@@ -82,7 +84,10 @@
     }
     .page-inner {
         position: relative;
+        display: flex;
+        flex-direction: column;
         max-width: 1480px;
+        min-height: inherit;
         margin: 0 auto;
         padding: 0 40px 80px;
     }

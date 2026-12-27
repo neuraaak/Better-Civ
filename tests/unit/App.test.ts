@@ -93,6 +93,16 @@ describe('App.vue', () => {
     });
 
     describe('routes', () => {
+        it.each(['/', '/civilization-5', '/civilization-6', '/403', '/nope'])(
+            'ends %s with the footer',
+            async path => {
+                fetchMock.mockResolvedValue([]);
+                const wrapper = await mountApp(path);
+
+                expect(wrapper.findAll('footer.footer')).toHaveLength(1);
+            }
+        );
+
         it('serves the home page on /', async () => {
             fetchMock.mockResolvedValue([]);
             const wrapper = await mountApp('/');

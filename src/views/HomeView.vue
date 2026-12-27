@@ -136,11 +136,6 @@
                 </div>
             </RouterLink>
         </div>
-
-        <footer class="home-footer">
-            <span class="footer-brand">Better-Civ</span>
-            <span>{{ ui.homeDisclaimer }}</span>
-        </footer>
     </main>
 </template>
 
@@ -731,21 +726,6 @@
         --num-glow: drop-shadow(0 0 22px color-mix(in srgb, var(--color-accent) 35%, transparent));
     }
 
-    .home-footer {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 16px;
-        padding-top: 48px;
-        color: var(--color-neutral-500);
-        font-size: 12px;
-    }
-    .footer-brand {
-        font: 500 10px var(--font-mono);
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-    }
-
     @media (max-width: 1200px) {
         .orbits {
             width: 720px;
@@ -769,9 +749,6 @@
         }
         .card {
             min-height: 380px;
-        }
-        .home-footer {
-            padding-top: 36px;
         }
     }
     @media (prefers-reduced-motion: reduce) {

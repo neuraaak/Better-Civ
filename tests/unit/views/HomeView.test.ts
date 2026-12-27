@@ -12,14 +12,13 @@ const mountHome = async () => {
 describe('HomeView.vue', () => {
     beforeEach(() => setActivePinia(createPinia()));
 
-    it('renders the hero and the footer notice', async () => {
+    it('renders the hero', async () => {
         const wrapper = await mountHome();
 
         expect(wrapper.find('.eyebrow').text()).toBe('Trois jeux · Une seule question');
         expect(wrapper.find('h1').text()).toContain('Quelle ère');
         expect(wrapper.find('h1 .accent').text()).toBe('allez-vous dominer ?');
         expect(wrapper.find('.section-rule h2').text()).toBe('Choisir un jeu');
-        expect(wrapper.find('.home-footer').text()).toContain('non affilié à Firaxis');
     });
 
     it('lays out one card per game, in era order', async () => {
