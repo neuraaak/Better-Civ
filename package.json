@@ -4,7 +4,7 @@
     "description": "Une application web moderne pour explorer et comparer les civilisations de Civilization V",
     "private": true,
     "type": "module",
-    "packageManager": "pnpm@11.22.0",
+    "packageManager": "pnpm@12.31.0",
     "keywords": [
         "civilization",
         "civ5",
@@ -27,7 +27,7 @@
     },
     "engines": {
         "node": "24.x",
-        "pnpm": ">=11.22.0"
+        "pnpm": ">=12.31.0"
     },
     "scripts": {
         "dev": "vite --config config/vite.config.js",

@@ -11,7 +11,7 @@ to `main`.
    behavior in an issue before implementing it.
 2. Fork the repository if you need write access. In your clone, create a
    branch from the latest `main` and keep it focused on one change.
-3. Install Node.js 24 (the version in `.nvmrc`) and pnpm 11.22 or later, then
+3. Install Node.js 24 (the version in `.nvmrc`) and pnpm 12.31 or later, then
    run these commands from the repository root.
 
 ```sh
