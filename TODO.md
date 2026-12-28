@@ -16,7 +16,7 @@ Overview of open work. Scope and acceptance criteria live in each issue.
 
 - [ ] [Tooling coherence: version skews, unused Prettier plugins, .scripts/ outside CI (#40)](https://github.com/neuraaak/Better-Civ/issues/40).
       Vitest packages, typescript-eslint, `@eslint/js` and `@types/node` out of step;
-      lint and type-check `.scripts/` in CI; drop `corepack enable` from the README.
+      lint and type-check `.scripts/` in CI.
 
 ## Governance
 

@@ -11,7 +11,7 @@ to `main`.
    behavior in an issue before implementing it.
 2. Fork the repository if you need write access. In your clone, create a
    branch from the latest `main` and keep it focused on one change.
-3. Install Node.js 24 (the version in `.nvmrc`) and pnpm 11.22 or later, then
+3. Install Node.js 26 (the version in `.nvmrc`) and pnpm 12.31 or later, then
    run these commands from the repository root.
 
 ```sh
@@ -33,7 +33,7 @@ Add a regression test for a bug fix and keep the coverage thresholds of
 - **Routes**: add every new client-side route to `CLIENT_ROUTES` in
   `server/http.ts`, or a direct load answers with a 404 status. A test checks
   that both lists match.
-- **Server**: `server/` runs on Node.js 24 without a build step, so use only
+- **Server**: `server/` runs on Node.js 26 without a build step, so use only
   TypeScript syntax that Node can strip (no `enum`, no parameter properties)
   and import local files with their `.ts` extension. Run `pnpm dev:server`
   next to `pnpm dev` to work on the API.

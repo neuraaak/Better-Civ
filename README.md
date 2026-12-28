@@ -7,7 +7,7 @@ Better-Civ is a Vue 3 application for exploring and comparing the civilizations 
 ```bash
 git clone https://github.com/neuraaak/Better-Civ.git
 cd Better-Civ
-corepack enable
+npm install --global pnpm@12.31.0
 pnpm install --frozen-lockfile
 ```
 
@@ -20,7 +20,7 @@ pnpm dev:server
 pnpm dev
 ```
 
-The app is available at `http://localhost:5173`. Vite forwards `/api` to the API server on port 3000, which downloads the Civ V database from R2 into `.data/` on its first start (Node.js 24 runs its TypeScript directly).
+The app is available at `http://localhost:5173`. Vite forwards `/api` to the API server on port 3000, which downloads the Civ V database from R2 into `.data/` on its first start (Node.js 26 runs its TypeScript directly).
 
 To try the production server locally, run `pnpm build`, then `pnpm start` and open `http://localhost:3000`.
 
