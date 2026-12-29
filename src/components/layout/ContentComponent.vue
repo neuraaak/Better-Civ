@@ -47,7 +47,7 @@
             :aria-label="ui.close"
             @click="closeFilters"
         ></button>
-        <section class="controls" :class="{ 'bar-hidden': barHidden }" :aria-label="ui.filters">
+        <section ref="controls" class="controls" :class="{ stuck }" :aria-label="ui.filters">
             <div class="controls-row">
                 <label class="search-control">
                     <PhIcon name="magnifying-glass" />
@@ -56,8 +56,6 @@
                         type="search"
                         :placeholder="ui.search"
                         :aria-label="ui.search"
-                        @focus="searchFocused = true"
-                        @blur="searchFocused = false"
                     />
                     <button
                         v-if="searchedText"
@@ -131,7 +129,7 @@
             </div>
 
             <ActiveFiltersComponent
-                v-if="activeCount"
+                v-if="activeCount && !isMobile"
                 :included-tag-ids="includedTagIds"
                 :excluded-tag-ids="excludedTagIds"
                 :selected-tier-ids="selectedTierIds"
@@ -141,6 +139,17 @@
                 @clear="clearFilters"
             />
         </section>
+        <!-- On phones only the search stays on screen: the pills scroll with the page -->
+        <ActiveFiltersComponent
+            v-if="activeCount && isMobile"
+            :included-tag-ids="includedTagIds"
+            :excluded-tag-ids="excludedTagIds"
+            :selected-tier-ids="selectedTierIds"
+            @toggle-include="toggleInclude"
+            @toggle-exclude="toggleExclude"
+            @toggle-tier="toggleTier"
+            @clear="clearFilters"
+        />
 
         <section
             v-if="groups.length"
@@ -246,13 +255,12 @@
 </template>
 
 <script setup lang="ts">
-    import { useMediaQuery, useScrollLock } from '@vueuse/core';
+    import { useEventListener, useMediaQuery, useScrollLock } from '@vueuse/core';
     import { storeToRefs } from 'pinia';
     import { computed, onMounted, onUnmounted, ref, watch, watchEffect } from 'vue';
     import { useBackToClose } from '../../composables/useBackToClose';
     import { useCardNavigation } from '../../composables/useCardNavigation';
     import { useCivFilters } from '../../composables/useCivFilters';
-    import { useHideOnScroll } from '../../composables/useHideOnScroll';
     import { useLongPress } from '../../composables/useLongPress';
     import type { LoadStatus } from '../../composables/useCivilizations';
     import { DISPLAY_OPTIONS, type CardStyle, type GroupMode } from '../../data/displayOptions';
@@ -369,11 +377,16 @@
         filtersOpen.value = false;
     }
 
-    // Phone layout: bottom sheets, bottom bar, and a search that hides on the way down
+    // Phone layout: bottom sheets, bottom bar, and a search that stays on top
     const isMobile = useMediaQuery('(max-width: 800px)');
-    const searchFocused = ref(false);
-    const { hidden: barHidden } = useHideOnScroll(
-        () => isMobile.value && !filtersOpen.value && !searchFocused.value
+    const controls = ref<HTMLElement | null>(null);
+    /** The search has reached the top of the screen, with the list running under it. */
+    const stuck = ref(false);
+    useEventListener(
+        window,
+        'scroll',
+        () => (stuck.value = (controls.value?.getBoundingClientRect().top ?? 1) <= 0),
+        { passive: true }
     );
     /** Distance (px) the detail sheet is pulled down by. */
     const panelPull = ref(0);
@@ -581,11 +594,6 @@
         background: color-mix(in srgb, var(--color-bg) 82%, transparent);
         -webkit-backdrop-filter: blur(12px);
         backdrop-filter: blur(12px);
-        transition: transform 0.25s ease;
-    }
-    /* Slid out while scrolling down on mobile; keyboard focus brings it back */
-    .controls.bar-hidden:not(:focus-within) {
-        transform: translateY(calc(-100% - 1px));
     }
     .controls-row {
         position: relative;
@@ -880,6 +888,29 @@
                 calc(-1 * max(16px, env(safe-area-inset-right)));
             padding: 10px max(16px, env(safe-area-inset-right)) 10px
                 max(16px, env(safe-area-inset-left));
+            background: none;
+            -webkit-backdrop-filter: none;
+            backdrop-filter: none;
+        }
+        /* Fades out under the search, once the list runs behind it */
+        .controls::before {
+            content: '';
+            position: absolute;
+            inset: 0 0 -14px;
+            background: linear-gradient(
+                color-mix(in srgb, var(--color-bg) 94%, transparent) 76%,
+                transparent
+            );
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            -webkit-mask-image: linear-gradient(#000 76%, transparent);
+            mask-image: linear-gradient(#000 76%, transparent);
+        }
+        .controls.stuck::before {
+            opacity: 1;
         }
         .search-control {
             flex-basis: 100%;

@@ -629,30 +629,18 @@ describe('ContentComponent', () => {
             expect(heading.attributes('style')).toContain('--tier-size: 40px');
         });
 
-        it('slides the filter bar away on the way down and back on the way up', async () => {
-            const wrapper = mountContent();
-            await wrapper.vm.$nextTick();
-            const controls = () => wrapper.find('.controls').classes();
+        it('keeps the search on screen and lets the pills scroll away', async () => {
+            const wrapper = await mountPhone();
+            document.querySelector<HTMLElement>('.include-button')!.click();
+            await flushPromises();
 
+            const controls = wrapper.find<HTMLElement>('.controls');
+            expect(controls.find('.active-filters').exists()).toBe(false);
+            expect(wrapper.find('.content > .active-filters').exists()).toBe(true);
+
+            controls.element.getBoundingClientRect = () => ({ top: 0 }) as DOMRect;
             await scrollTo(wrapper, 400);
-            expect(controls()).toContain('bar-hidden');
-            await scrollTo(wrapper, 300);
-            expect(controls()).not.toContain('bar-hidden');
-        });
-
-        it('keeps the filter bar while searching or filtering', async () => {
-            const wrapper = mountContent();
-            await wrapper.vm.$nextTick();
-            const controls = () => wrapper.find('.controls').classes();
-
-            await wrapper.find('.search-control input').trigger('focus');
-            await scrollTo(wrapper, 400);
-            expect(controls()).not.toContain('bar-hidden');
-
-            await wrapper.find('.search-control input').trigger('blur');
-            await press('.filters-toggle');
-            await scrollTo(wrapper, 800);
-            expect(controls()).not.toContain('bar-hidden');
+            expect(controls.classes()).toContain('stuck');
         });
     });
 });
