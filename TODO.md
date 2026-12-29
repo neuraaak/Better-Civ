@@ -18,8 +18,6 @@ Last full audit: 2026-12-29.
 
 ## Compliance and governance
 
-- [ ] [Ship the third-party licence notices and credit the sources (#60)](https://github.com/neuraaak/Better-Civ/issues/60).
-      OFL fonts, MIT libraries and Phosphor icons; check the civvapi licence.
 - [ ] [Add a legal notice and a short privacy statement (#61)](https://github.com/neuraaak/Better-Civ/issues/61).
       Confirm the obligations on Legifrance first.
 

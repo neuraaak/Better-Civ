@@ -84,6 +84,10 @@ export interface UiMessages {
     homeCtaSoon: string;
     /** Footer notice of every page. */
     footerDisclaimer: string;
+    /** Introduces the sources of the data and icons in the footer. */
+    footerSources: string;
+    /** Footer link to the licences of the redistributed libraries, fonts and icons. */
+    footerLicenses: string;
     /** Decorative caption of the Civilization VII card. */
     homeEraFlow: string;
     /** Eyebrow of the 404 page. */
@@ -259,6 +263,8 @@ export const MESSAGES: Record<Lang, Messages> = {
             homeCtaAvailable: 'See the tier list',
             homeCtaSoon: 'In the works',
             footerDisclaimer: 'Fan site, not affiliated with Firaxis or 2K.',
+            footerSources: 'Data and icons:',
+            footerLicenses: 'Third-party licences',
             homeEraFlow: 'Atomic era → information',
             notFoundEyebrow: 'Error 404',
             notFoundTitle: 'Uncharted land',
@@ -391,6 +397,8 @@ export const MESSAGES: Record<Lang, Messages> = {
             homeCtaAvailable: 'Tier-Liste ansehen',
             homeCtaSoon: 'In Arbeit',
             footerDisclaimer: 'Fanseite, nicht mit Firaxis oder 2K verbunden.',
+            footerSources: 'Daten und Symbole:',
+            footerLicenses: 'Lizenzen Dritter',
             homeEraFlow: 'Atomzeitalter → Information',
             notFoundEyebrow: 'Fehler 404',
             notFoundTitle: 'Unerforschtes Land',
@@ -519,6 +527,8 @@ export const MESSAGES: Record<Lang, Messages> = {
             homeCtaAvailable: 'Ver la tier list',
             homeCtaSoon: 'En preparación',
             footerDisclaimer: 'Sitio de fans, sin afiliación con Firaxis ni 2K.',
+            footerSources: 'Datos e iconos:',
+            footerLicenses: 'Licencias de terceros',
             homeEraFlow: 'Era atómica → información',
             notFoundEyebrow: 'Error 404',
             notFoundTitle: 'Tierra inexplorada',
@@ -655,6 +665,8 @@ export const MESSAGES: Record<Lang, Messages> = {
             homeCtaAvailable: 'Voir la tier list',
             homeCtaSoon: 'En préparation',
             footerDisclaimer: 'Site de fans, non affilié à Firaxis ou 2K.',
+            footerSources: 'Données et icônes :',
+            footerLicenses: 'Licences tierces',
             homeEraFlow: 'Ère atomique → information',
             notFoundEyebrow: 'Erreur 404',
             notFoundTitle: 'Terre inexplorée',
@@ -791,6 +803,8 @@ export const MESSAGES: Record<Lang, Messages> = {
             homeCtaAvailable: 'Vedi la tier list',
             homeCtaSoon: 'In preparazione',
             footerDisclaimer: 'Sito di fan, non affiliato a Firaxis o 2K.',
+            footerSources: 'Dati e icone:',
+            footerLicenses: 'Licenze di terze parti',
             homeEraFlow: 'Era atomica → informazione',
             notFoundEyebrow: 'Errore 404',
             notFoundTitle: 'Terra inesplorata',
@@ -916,6 +930,8 @@ export const MESSAGES: Record<Lang, Messages> = {
             homeCtaAvailable: 'ティアリストを見る',
             homeCtaSoon: '制作中',
             footerDisclaimer: 'ファンサイトです。Firaxis および 2K との関係はありません。',
+            footerSources: 'データとアイコン：',
+            footerLicenses: 'サードパーティのライセンス',
             homeEraFlow: '原子力時代 → 情報',
             notFoundEyebrow: 'エラー 404',
             notFoundTitle: '未探索の大地',
@@ -1035,6 +1051,8 @@ export const MESSAGES: Record<Lang, Messages> = {
             homeCtaAvailable: '티어 리스트 보기',
             homeCtaSoon: '제작 중',
             footerDisclaimer: '팬 사이트이며 Firaxis 또는 2K와 관련이 없습니다.',
+            footerSources: '데이터 및 아이콘:',
+            footerLicenses: '타사 라이선스',
             homeEraFlow: '원자력 시대 → 정보',
             notFoundEyebrow: '에러 404',
             notFoundTitle: '미개추 지역',
@@ -1154,6 +1172,8 @@ export const MESSAGES: Record<Lang, Messages> = {
             homeCtaAvailable: 'Zobacz tier listę',
             homeCtaSoon: 'W przygotowaniu',
             footerDisclaimer: 'Strona fanów, niezwiązana z Firaxis ani 2K.',
+            footerSources: 'Dane i ikony:',
+            footerLicenses: 'Licencje stron trzecich',
             homeEraFlow: 'Era atomowa → informacja',
             notFoundEyebrow: 'Błąd 404',
             notFoundTitle: 'Niezbadana ziemia',
@@ -1286,6 +1306,8 @@ export const MESSAGES: Record<Lang, Messages> = {
             homeCtaAvailable: 'Смотреть тир-лист',
             homeCtaSoon: 'В работе',
             footerDisclaimer: 'Фанатский сайт, не связан с Firaxis или 2K.',
+            footerSources: 'Данные и значки:',
+            footerLicenses: 'Лицензии третьих сторон',
             homeEraFlow: 'Атомная эра → информация',
             notFoundEyebrow: 'Ошибка 404',
             notFoundTitle: 'Неисследованная земля',
@@ -1418,6 +1440,8 @@ export const MESSAGES: Record<Lang, Messages> = {
             homeCtaAvailable: '查看强度榜',
             homeCtaSoon: '正在制作',
             footerDisclaimer: '粉丝网站，与 Firaxis 和 2K 无关。',
+            footerSources: '数据和图标：',
+            footerLicenses: '第三方许可',
             homeEraFlow: '原子时代 → 信息',
             notFoundEyebrow: '错误 404',
             notFoundTitle: '未探索的土地',
