@@ -65,11 +65,11 @@
     }
     .bottom-bar-inner {
         display: flex;
-        gap: 6px;
-        max-width: 480px;
+        gap: 4px;
+        max-width: 340px;
         margin: 0 auto;
-        padding: 6px;
-        border-radius: 18px;
+        padding: 4px;
+        border-radius: 16px;
         background: var(--color-surface);
         box-shadow:
             0 0 0 1px var(--color-neutral-700),
@@ -79,7 +79,7 @@
     button {
         display: flex;
         min-width: 0;
-        height: 48px;
+        height: 44px;
         align-items: center;
         justify-content: center;
         gap: 7px;
@@ -88,7 +88,7 @@
         border-radius: 12px;
         color: var(--color-neutral-300);
         background: transparent;
-        font: 400 15px var(--font-body);
+        font: 400 14px var(--font-body);
         white-space: nowrap;
         touch-action: manipulation;
         cursor: pointer;
@@ -97,7 +97,7 @@
         background: color-mix(in srgb, var(--color-text) 8%, transparent);
     }
     .ph {
-        font-size: 17px;
+        font-size: 16px;
     }
     .filters-toggle {
         flex: 1.15 1 auto;
@@ -137,7 +137,6 @@
         button {
             gap: 5px;
             padding: 0 5px;
-            font-size: 14px;
         }
     }
 </style>
@@ -145,6 +144,6 @@
 <style>
     /* The end of the page scrolls clear of the bar */
     body:has(> .bottom-bar) .footer {
-        padding-bottom: 72px;
+        padding-bottom: 64px;
     }
 </style>

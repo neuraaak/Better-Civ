@@ -118,7 +118,7 @@
     .tier-rail {
         position: fixed;
         right: env(safe-area-inset-right);
-        bottom: calc(112px + env(safe-area-inset-bottom));
+        bottom: calc(104px + env(safe-area-inset-bottom));
         z-index: 4;
         display: flex;
         flex-direction: column;
