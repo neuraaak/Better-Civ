@@ -164,6 +164,15 @@
                 data-testid="tier-section"
                 class="tier-section"
             >
+                <div
+                    v-if="showRail && group.tierId !== null"
+                    class="rail-frieze"
+                    :style="{
+                        '--tier-label': badge(group.tierId).label,
+                        '--tier-frame': badge(group.tierId).frame,
+                    }"
+                    aria-hidden="true"
+                ></div>
                 <header v-if="group.tierId !== null" class="tier-heading">
                     <CivTierComponent :tier_id="group.tierId" :size="isMobile ? 40 : 58" />
                     <div class="tier-heading-text">
@@ -937,7 +946,51 @@
             display: none;
         }
         .tier-section {
+            position: relative;
             scroll-margin-top: 76px;
+        }
+        /* Greek key along each tier, under the letters of the rail. Same axis as them: the
+           strip is as wide as their buttons, against the edge of the screen */
+        .rail-frieze {
+            position: absolute;
+            top: 0;
+            right: calc(-34px - 16px);
+            bottom: 0;
+            width: 44px;
+            overflow: hidden;
+            background: radial-gradient(
+                22px 50% at 50% 50%,
+                color-mix(in srgb, var(--tier-frame) 22%, transparent),
+                transparent
+            );
+            pointer-events: none;
+            -webkit-mask-image: linear-gradient(
+                transparent,
+                #000 72px,
+                #000 calc(100% - 72px),
+                transparent
+            );
+            mask-image: linear-gradient(
+                transparent,
+                #000 72px,
+                #000 calc(100% - 72px),
+                transparent
+            );
+        }
+        .rail-frieze::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 27px;
+            /* A row turned upright: long enough for the longest tier */
+            width: 6000px;
+            height: 10px;
+            background: var(--tier-label);
+            opacity: 0.42;
+            transform: rotate(90deg);
+            transform-origin: 0 0;
+            -webkit-mask: var(--meander-mask) 0 0 / 10px 10px repeat-x;
+            mask: var(--meander-mask) 0 0 / 10px 10px repeat-x;
         }
         .beside-rail {
             padding-right: 34px;

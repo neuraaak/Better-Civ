@@ -51,6 +51,16 @@ describe('TierRailComponent', () => {
         expect(current(wrapper)).toEqual(['A']);
     });
 
+    it('marks the last tier at the end of the page', async () => {
+        const wrapper = mountRail();
+        // jsdom has no layout: the document is 0 px high, so any scroll reaches its end
+        Object.defineProperty(window, 'scrollY', { value: 10, configurable: true });
+        window.dispatchEvent(new Event('scroll'));
+        await wrapper.vm.$nextTick();
+        expect(current(wrapper)).toEqual(['C']);
+        Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
+    });
+
     it('jumps on a tap', async () => {
         const wrapper = mountRail();
 

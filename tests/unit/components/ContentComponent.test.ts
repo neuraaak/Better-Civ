@@ -642,5 +642,13 @@ describe('ContentComponent', () => {
             await scrollTo(wrapper, 400);
             expect(controls.classes()).toContain('stuck');
         });
+
+        it('runs a frieze along the tiers, with the rail only', async () => {
+            const wrapper = await mountPhone();
+            expect(wrapper.findAll('.rail-frieze')).toHaveLength(2);
+
+            await press('.bottom-bar .sort-toggle button:last-child');
+            expect(wrapper.find('.rail-frieze').exists()).toBe(false);
+        });
     });
 });

@@ -8,6 +8,7 @@
         @touchend="release"
         @touchcancel="release"
     >
+        <div class="rail-plate" :style="plate" aria-hidden="true"></div>
         <button
             v-for="tierId in tierIds"
             :key="tierId"
@@ -54,6 +55,10 @@
     const rail = ref<HTMLElement | null>(null);
     const current = ref<TierId | null>(null);
     const scrubbing = ref(false);
+    const plate = computed(() => {
+        const { label, frame } = badge(current.value ?? props.tierIds[0]);
+        return { '--tier-label': label, '--tier-frame': frame };
+    });
     /** The last tiers may never reach the line: a jump settles the current one itself. */
     let jumped = false;
 
@@ -72,7 +77,10 @@
         const reached = props.tierIds.filter(
             tierId => (section(tierId)?.getBoundingClientRect().top ?? Infinity) <= CURRENT_LINE
         );
-        current.value = reached[reached.length - 1] ?? props.tierIds[0] ?? null;
+        const { scrollHeight } = document.documentElement;
+        // The page may end before the last tier gets that high
+        const ended = window.scrollY > 0 && window.scrollY + window.innerHeight >= scrollHeight - 2;
+        current.value = (ended ? props.tierIds : reached).slice(-1)[0] ?? props.tierIds[0] ?? null;
     }
 
     function jump(tierId: TierId) {
@@ -119,7 +127,21 @@
         -webkit-user-select: none;
         -webkit-touch-callout: none;
     }
+    /* Outlined in the colour of the current tier */
+    .rail-plate {
+        position: absolute;
+        inset: -2px 5px;
+        border-radius: 17px;
+        background: var(--color-bg);
+        box-shadow:
+            inset 0 0 0 1px var(--tier-label),
+            0 0 0 3px var(--color-bg),
+            0 0 0 4px var(--tier-frame),
+            0 0 18px var(--tier-frame);
+        transition: box-shadow 0.25s;
+    }
     button {
+        position: relative;
         display: flex;
         width: 44px;
         height: 44px;
