@@ -47,7 +47,7 @@
             :aria-label="ui.close"
             @click="closeFilters"
         ></button>
-        <section class="controls" :class="{ 'bar-hidden': barHidden }" :aria-label="ui.filters">
+        <section ref="controls" class="controls" :class="{ stuck }" :aria-label="ui.filters">
             <div class="controls-row">
                 <label class="search-control">
                     <PhIcon name="magnifying-glass" />
@@ -56,8 +56,6 @@
                         type="search"
                         :placeholder="ui.search"
                         :aria-label="ui.search"
-                        @focus="searchFocused = true"
-                        @blur="searchFocused = false"
                     />
                     <button
                         v-if="searchedText"
@@ -71,7 +69,7 @@
                 </label>
 
                 <button
-                    ref="filtersToggle"
+                    v-if="!isMobile"
                     type="button"
                     class="filters-toggle"
                     :class="{ open: filtersOpen, active: activeCount > 0 }"
@@ -103,7 +101,7 @@
                     />
                 </Teleport>
 
-                <div class="result-actions">
+                <div v-if="!isMobile" class="result-actions">
                     <span class="result-count">{{ resultLabel }}</span>
                     <div class="sort-toggle" role="group" :aria-label="ui.filters">
                         <button
@@ -131,7 +129,7 @@
             </div>
 
             <ActiveFiltersComponent
-                v-if="activeCount"
+                v-if="activeCount && !isMobile"
                 :included-tag-ids="includedTagIds"
                 :excluded-tag-ids="excludedTagIds"
                 :selected-tier-ids="selectedTierIds"
@@ -141,14 +139,40 @@
                 @clear="clearFilters"
             />
         </section>
+        <!-- On phones only the search stays on screen: the pills scroll with the page -->
+        <ActiveFiltersComponent
+            v-if="activeCount && isMobile"
+            :included-tag-ids="includedTagIds"
+            :excluded-tag-ids="excludedTagIds"
+            :selected-tier-ids="selectedTierIds"
+            @toggle-include="toggleInclude"
+            @toggle-exclude="toggleExclude"
+            @toggle-tier="toggleTier"
+            @clear="clearFilters"
+        />
 
-        <section v-if="groups.length" class="tier-list">
+        <section
+            v-if="groups.length"
+            ref="tierList"
+            class="tier-list"
+            :class="{ 'beside-rail': showRail }"
+        >
             <section
                 v-for="group in groups"
+                :id="group.key"
                 :key="group.key"
                 data-testid="tier-section"
                 class="tier-section"
             >
+                <div
+                    v-if="showRail && group.tierId !== null"
+                    class="rail-frieze"
+                    :style="{
+                        '--tier-label': badge(group.tierId).label,
+                        '--tier-frame': badge(group.tierId).frame,
+                    }"
+                    aria-hidden="true"
+                ></div>
                 <header v-if="group.tierId !== null" class="tier-heading">
                     <CivTierComponent :tier_id="group.tierId" :size="isMobile ? 40 : 58" />
                     <div class="tier-heading-text">
@@ -168,6 +192,7 @@
                         v-for="civ in group.civilisations"
                         :id="civ.id"
                         :key="civ.id"
+                        :data-civ-id="civ.id"
                         :name="civ.name"
                         :tags_id="civ.tags_id"
                         :tier_id="civ.tier_id"
@@ -193,6 +218,18 @@
         </section>
     </main>
 
+    <!-- Out of the page, which steps back behind the detail sheet -->
+    <Teleport v-if="isMobile" to="body">
+        <TierRailComponent v-if="showRail" :tier-ids="shownTierIds" />
+        <BottomBarComponent
+            v-model:group-mode="groupMode"
+            :filters-open="filtersOpen"
+            :active-count="activeCount"
+            @toggle-filters="filtersOpen = !filtersOpen"
+        />
+    </Teleport>
+    <CivPreviewComponent :civ="previewCiv" @open="openPreviewed" @close="previewCiv = null" />
+
     <!-- Modal: the browser keeps the focus inside and the page behind inert. Only a click
          on the backdrop targets the dialog itself, its content fills it. `close` also
          reports the closings the browser starts, such as the Android back gesture. -->
@@ -200,7 +237,11 @@
         id="master-card"
         ref="detailPanel"
         class="detail-panel"
-        :style="{ '--panel-frame': tierBadge(selectedCiv?.tier_id, store.lang).frame }"
+        :class="{ pulling: panelPull > 0 }"
+        :style="{
+            '--panel-frame': tierBadge(selectedCiv?.tier_id, store.lang).frame,
+            '--panel-pull': `${panelPull}px`,
+        }"
         :aria-label="ui.details"
         @click.self="closeOverlay"
         @keydown.esc.stop="closeOverlay"
@@ -208,11 +249,13 @@
     >
         <MasterCardComponent
             v-if="selectedCiv"
-            :key="selectedCiv.id"
             :civ="selectedCiv"
             :position="selectedCardPosition"
             :previous_name="previousCiv?.name"
             :next_name="nextCiv?.name"
+            :previous_civ="isMobile ? (previousCiv ?? undefined) : undefined"
+            :next_civ="isMobile ? (nextCiv ?? undefined) : undefined"
+            @pull="panelPull = $event"
             @close="closeOverlay"
             @previous="navigateBy(-1)"
             @next="navigateBy(1)"
@@ -221,12 +264,13 @@
 </template>
 
 <script setup lang="ts">
-    import { useMediaQuery, useScrollLock } from '@vueuse/core';
+    import { useEventListener, useMediaQuery, useScrollLock } from '@vueuse/core';
     import { storeToRefs } from 'pinia';
     import { computed, onMounted, onUnmounted, ref, watch, watchEffect } from 'vue';
+    import { useBackToClose } from '../../composables/useBackToClose';
     import { useCardNavigation } from '../../composables/useCardNavigation';
     import { useCivFilters } from '../../composables/useCivFilters';
-    import { useHideOnScroll } from '../../composables/useHideOnScroll';
+    import { useLongPress } from '../../composables/useLongPress';
     import type { LoadStatus } from '../../composables/useCivilizations';
     import { DISPLAY_OPTIONS, type CardStyle, type GroupMode } from '../../data/displayOptions';
     import { GAMES } from '../../data/games';
@@ -234,13 +278,17 @@
     import { useMessages } from '../../i18n/useMessages';
     import { useAppStore } from '../../stores/app';
     import type { Civilization } from '../../types';
+    import { hapticTick } from '../../utils/touch';
     import CivCardComponent from '../civilisations/CivCardComponent.vue';
+    import CivPreviewComponent from '../civilisations/CivPreviewComponent.vue';
     import MasterCardComponent from '../civilisations/MasterCardComponent.vue';
     import CivTierComponent from '../civilisations/subcomponents/CivTierComponent.vue';
+    import TierRailComponent from '../civilisations/TierRailComponent.vue';
     import { tierBadge, toRoman } from '../civilisations/tierDesign';
     import ActiveFiltersComponent from '../filters/ActiveFiltersComponent.vue';
     import FilterPanelComponent from '../filters/FilterPanelComponent.vue';
     import PhIcon from '../icons/PhIcon.vue';
+    import BottomBarComponent from './BottomBarComponent.vue';
 
     const props = withDefaults(
         defineProps<{
@@ -318,6 +366,9 @@
         if (detailOpen.value) {
             panel.showModal();
             panel.querySelector<HTMLElement>('.panel-close')?.focus();
+            // The same card opened again would keep the scroll it was closed with
+            const page = panel.querySelector('.panel-scroll');
+            if (page) page.scrollTop = 0;
         } else {
             panel.close();
         }
@@ -326,26 +377,69 @@
 
     // The filter panel closes on Escape, on a click beside it and from its own button
     const filtersOpen = ref(false);
-    const filtersToggle = ref<HTMLButtonElement | null>(null);
     const filterPanel = ref<InstanceType<typeof FilterPanelComponent> | null>(null);
     function closeFilters() {
         const panel = filterPanel.value?.$el as HTMLElement | undefined;
         // The closed panel is inert: hand the focus back to its button rather than to <body>
-        if (panel?.contains(document.activeElement)) filtersToggle.value?.focus();
+        if (panel?.contains(document.activeElement))
+            document.querySelector<HTMLElement>('.filters-toggle')?.focus();
         filtersOpen.value = false;
     }
 
-    // Phone layout: bottom-sheet filters, two-row bar that hides on the way down
+    // Phone layout: bottom sheets, bottom bar, and a search that stays on top
     const isMobile = useMediaQuery('(max-width: 800px)');
-    const searchFocused = ref(false);
-    const { hidden: barHidden } = useHideOnScroll(
-        () => isMobile.value && !filtersOpen.value && !searchFocused.value
+    const controls = ref<HTMLElement | null>(null);
+    /** The search has reached the top of the screen, with the list running under it. */
+    const stuck = ref(false);
+    useEventListener(
+        window,
+        'scroll',
+        () => (stuck.value = (controls.value?.getBoundingClientRect().top ?? 1) <= 0),
+        { passive: true }
     );
+    /** Distance (px) the detail sheet is pulled down by. */
+    const panelPull = ref(0);
+
+    // A long press on a phone card previews it
+    const tierList = ref<HTMLElement | null>(null);
+    const previewCiv = ref<Civilization | null>(null);
+    useLongPress(tierList, {
+        selector: '.civ-card',
+        enabled: isMobile,
+        onPress(card) {
+            hapticTick();
+            const id = Number(card.dataset.civId);
+            previewCiv.value = props.civilisations.find(civ => civ.id === id) ?? null;
+        },
+    });
+    function openPreviewed(id: number) {
+        previewCiv.value = null;
+        store.openDetail(id);
+    }
+
     // The page stays put behind the detail panel and the filter sheet
     const scrollLocked = useScrollLock(typeof document === 'undefined' ? null : document.body);
     watchEffect(() => {
-        scrollLocked.value = detailOpen.value || (filtersOpen.value && isMobile.value);
+        scrollLocked.value =
+            detailOpen.value || previewCiv.value !== null || (filtersOpen.value && isMobile.value);
     });
+
+    // Rail of the tiers, along the phone list
+    const shownTierIds = computed(() =>
+        groups.value.flatMap(({ tierId }) => (tierId === null ? [] : [tierId]))
+    );
+    const showRail = computed(() => isMobile.value && shownTierIds.value.length > 1);
+
+    // The phone back button closes whatever covers the list, instead of leaving the page
+    useBackToClose(
+        () =>
+            isMobile.value && (detailOpen.value || filtersOpen.value || previewCiv.value !== null),
+        () => {
+            previewCiv.value = null;
+            closeFilters();
+            closeOverlay();
+        }
+    );
 
     onMounted(() => {
         window.addEventListener('keydown', onKeydown);
@@ -509,11 +603,6 @@
         background: color-mix(in srgb, var(--color-bg) 82%, transparent);
         -webkit-backdrop-filter: blur(12px);
         backdrop-filter: blur(12px);
-        transition: transform 0.25s ease;
-    }
-    /* Slid out while scrolling down on mobile; keyboard focus brings it back */
-    .controls.bar-hidden:not(:focus-within) {
-        transform: translateY(calc(-100% - 1px));
     }
     .controls-row {
         position: relative;
@@ -808,38 +897,122 @@
                 calc(-1 * max(16px, env(safe-area-inset-right)));
             padding: 10px max(16px, env(safe-area-inset-right)) 10px
                 max(16px, env(safe-area-inset-left));
+            background: none;
+            -webkit-backdrop-filter: none;
+            backdrop-filter: none;
+        }
+        /* Fades out under the search, once the list runs behind it */
+        .controls::before {
+            content: '';
+            position: absolute;
+            inset: 0 0 -14px;
+            background: linear-gradient(
+                color-mix(in srgb, var(--color-bg) 94%, transparent) 76%,
+                transparent
+            );
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            -webkit-mask-image: linear-gradient(#000 76%, transparent);
+            mask-image: linear-gradient(#000 76%, transparent);
+        }
+        .controls.stuck::before {
+            opacity: 1;
         }
         .search-control {
             flex-basis: 100%;
             max-width: none;
+            height: 46px;
+            padding: 0 1px 0 14px;
         }
-        .result-actions {
-            flex: 1;
-            justify-content: flex-end;
+        /* iOS zooms in on any field under 16px */
+        .search-control input {
+            height: 44px;
+            font-size: 16px;
         }
-        /* Icon-only sort buttons: the label stays for screen readers */
-        .sort-label {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            overflow: hidden;
-            clip-path: inset(50%);
-            white-space: nowrap;
-        }
-        .sort-toggle button {
-            width: 40px;
-            height: 38px;
+        .search-clear {
+            width: 44px;
+            height: 44px;
+            align-items: center;
             justify-content: center;
-            padding: 0;
-        }
-        .sort-toggle .ph {
-            font-size: 17px;
+            font-size: 16px;
         }
         .tier-heading {
             gap: 12px;
         }
         .tier-heading p {
             display: none;
+        }
+        .tier-section {
+            position: relative;
+            scroll-margin-top: 76px;
+        }
+        /* Greek key along each tier, under the letters of the rail. Same axis as them: the
+           strip is as wide as their buttons, against the edge of the screen */
+        .rail-frieze {
+            position: absolute;
+            top: 0;
+            right: calc(-34px - 16px);
+            bottom: 0;
+            width: 44px;
+            overflow: hidden;
+            background: radial-gradient(
+                22px 50% at 50% 50%,
+                color-mix(in srgb, var(--tier-frame) 22%, transparent),
+                transparent
+            );
+            pointer-events: none;
+            -webkit-mask-image: linear-gradient(
+                transparent,
+                #000 72px,
+                #000 calc(100% - 72px),
+                transparent
+            );
+            mask-image: linear-gradient(
+                transparent,
+                #000 72px,
+                #000 calc(100% - 72px),
+                transparent
+            );
+        }
+        .rail-frieze::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 27px;
+            /* A row turned upright: long enough for the longest tier */
+            width: 6000px;
+            height: 10px;
+            background: var(--tier-label);
+            opacity: 0.42;
+            transform: rotate(90deg);
+            transform-origin: 0 0;
+            -webkit-mask: var(--meander-mask) 0 0 / 10px 10px repeat-x;
+            mask: var(--meander-mask) 0 0 / 10px 10px repeat-x;
+        }
+        .beside-rail {
+            padding-right: 34px;
+        }
+        /* Bottom sheet that follows the finger (see MasterCardComponent) */
+        .detail-panel {
+            inset: calc(12px + env(safe-area-inset-top)) 0 0;
+            width: 100%;
+            max-width: none;
+            border-radius: 22px 22px 0 0;
+            transform: translateY(calc(100% + 12px));
+        }
+        .detail-panel[open] {
+            transform: translateY(var(--panel-pull, 0));
+        }
+        .detail-panel.pulling {
+            transition: none;
+        }
+        @starting-style {
+            .detail-panel[open] {
+                transform: translateY(100%);
+            }
         }
         .grid-container {
             grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
@@ -858,13 +1031,11 @@
             grid-template-columns: minmax(0, 1fr);
             gap: 8px;
         }
-        /* Full-screen panel, swipeable (see MasterCardComponent) */
-        .detail-panel {
-            inset: 0;
-            width: 100%;
-            max-width: none;
-            border-radius: 0;
-            --panel-offscreen: 100%;
+    }
+    @media (max-width: 800px) and (prefers-reduced-motion: reduce) {
+        .detail-panel,
+        .detail-panel::backdrop {
+            transition: none;
         }
     }
 </style>

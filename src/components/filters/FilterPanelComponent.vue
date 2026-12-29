@@ -1,8 +1,10 @@
 <template>
     <section
         :id="id"
+        ref="panel"
         class="filter-panel"
         :class="{ open }"
+        :style="pull ? { transform: `translateY(${pull}px)`, transition: 'none' } : undefined"
         :aria-label="ui.filters"
         :aria-hidden="!open"
         :inert="!open"
@@ -105,8 +107,11 @@
     /**
      * Filter panel opened from the "Filtres" button: category tiles that can be
      * included (+) or excluded (−), and tier tiles that can be picked together.
+     * On phones it is a bottom sheet, pulled down to close.
      */
-    import { computed } from 'vue';
+    import { useMediaQuery } from '@vueuse/core';
+    import { computed, ref } from 'vue';
+    import { useTouchDrag } from '../../composables/useTouchDrag';
     import { TAG_IDS, TIER_IDS, type TagId, type TierId } from '../../data/taxonomy';
     import { useMessages } from '../../i18n/useMessages';
     import { useAppStore } from '../../stores/app';
@@ -127,7 +132,7 @@
         resultLabel: string;
     }>();
 
-    defineEmits<{
+    const emit = defineEmits<{
         'toggle-include': [tagId: TagId];
         'toggle-exclude': [tagId: TagId];
         'toggle-tier': [tierId: TierId];
@@ -138,6 +143,22 @@
     const store = useAppStore();
     const t = useMessages();
     const ui = computed(() => t.value.ui);
+
+    const isSheet = useMediaQuery('(max-width: 800px)');
+    const panel = ref<HTMLElement | null>(null);
+    /** Distance (px) the sheet is pulled down by. */
+    const pull = ref(0);
+    useTouchDrag(panel, {
+        allow(event) {
+            const body = (event.target as Element).closest('.filter-panel-body');
+            return { down: isSheet.value && (!body || body.scrollTop <= 0) };
+        },
+        onMove: ({ dy }) => (pull.value = Math.max(0, dy)),
+        onEnd(_, committed) {
+            pull.value = 0;
+            if (committed) emit('close');
+        },
+    });
 
     /** Roman count shown on a tile, a dash when no civilization matches. */
     function romanCount(total: number): string {
@@ -453,24 +474,31 @@
             z-index: 25;
             width: 100%;
             max-height: 85dvh;
-            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            border-radius: 22px 22px 0 0;
             box-shadow:
                 0 -1px 0 var(--color-neutral-700),
                 0 -16px 40px rgba(0, 0, 0, 0.65);
             opacity: 1;
             transform: translateY(100%);
-            transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+            /* Closed, its edge and its shadow would still show above the bottom of the screen */
+            visibility: hidden;
+            transition:
+                transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+                visibility 0.28s;
+        }
+        .filter-panel.open {
+            visibility: visible;
         }
         /* Grab handle */
         .filter-panel::before {
             content: '';
             align-self: center;
             flex: none;
-            width: 36px;
-            height: 4px;
-            margin-top: 8px;
-            border-radius: 2px;
-            background: var(--color-neutral-700);
+            width: 40px;
+            height: 5px;
+            margin-top: 11px;
+            border-radius: 3px;
+            background: var(--color-neutral-600);
         }
         .filter-panel-body {
             min-height: 0;
@@ -497,8 +525,8 @@
         }
         .include-button,
         .exclude-button {
-            width: 40px;
-            height: 40px;
+            width: 44px;
+            height: 44px;
             border-radius: var(--radius-md);
             font-size: 16px;
         }
@@ -512,6 +540,11 @@
         .filter-apply {
             flex: 1;
             justify-content: center;
+        }
+    }
+    @media (max-width: 800px) and (prefers-reduced-motion: reduce) {
+        .filter-panel {
+            transition: none;
         }
     }
 </style>

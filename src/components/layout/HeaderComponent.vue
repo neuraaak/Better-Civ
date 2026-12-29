@@ -234,14 +234,17 @@
     }
 
     @media (max-width: 800px) {
+        .brand {
+            min-height: 44px;
+        }
         .game-menu {
             order: 1;
             margin-left: 0;
         }
         .game-menu-toggle {
             display: flex;
-            width: 38px;
-            height: 38px;
+            width: 44px;
+            height: 44px;
             align-items: center;
             justify-content: center;
             padding: 0;

@@ -16,6 +16,7 @@ export interface UiMessages {
     noResults: string;
     reset: string;
     details: string;
+    openDetails: string;
     previous: string;
     next: string;
     close: string;
@@ -217,6 +218,7 @@ export const MESSAGES: Record<Lang, Messages> = {
             noResults: 'No civilization matches these filters.',
             reset: 'Reset filters',
             details: 'Civilization details',
+            openDetails: 'Open the full card',
             previous: 'Previous',
             next: 'Next',
             close: 'Close',
@@ -348,6 +350,7 @@ export const MESSAGES: Record<Lang, Messages> = {
             noResults: 'Keine Zivilisation entspricht diesen Filtern.',
             reset: 'Filter zurücksetzen',
             details: 'Zivilisationsdetails',
+            openDetails: 'Details öffnen',
             previous: 'Zurück',
             next: 'Weiter',
             close: 'Schließen',
@@ -475,6 +478,7 @@ export const MESSAGES: Record<Lang, Messages> = {
             noResults: 'Ninguna civilización coincide con estos filtros.',
             reset: 'Restablecer filtros',
             details: 'Detalles de la civilización',
+            openDetails: 'Abrir la ficha',
             previous: 'Anterior',
             next: 'Siguiente',
             close: 'Cerrar',
@@ -610,6 +614,7 @@ export const MESSAGES: Record<Lang, Messages> = {
             noResults: 'Aucune civilisation ne correspond à ces filtres.',
             reset: 'Réinitialiser les filtres',
             details: 'Détails de la civilisation',
+            openDetails: 'Ouvrir la fiche',
             previous: 'Précédente',
             next: 'Suivante',
             close: 'Fermer',
@@ -745,6 +750,7 @@ export const MESSAGES: Record<Lang, Messages> = {
             noResults: 'Nessuna civiltà corrisponde a questi filtri.',
             reset: 'Reimposta filtri',
             details: 'Dettagli della civiltà',
+            openDetails: 'Apri la scheda',
             previous: 'Precedente',
             next: 'Successiva',
             close: 'Chiudi',
@@ -869,6 +875,7 @@ export const MESSAGES: Record<Lang, Messages> = {
             noResults: 'このフィルターに一致する文明はありません。',
             reset: 'フィルターをリセット',
             details: '文明の詳細',
+            openDetails: '詳細を開く',
             previous: '前へ',
             next: '次へ',
             close: '閉じる',
@@ -987,6 +994,7 @@ export const MESSAGES: Record<Lang, Messages> = {
             noResults: '이 필터와 일치하는 문명이 없습니다.',
             reset: '필터 초기화',
             details: '문명 상세',
+            openDetails: '상세 보기',
             previous: '이전',
             next: '다음',
             close: '닫기',
@@ -1105,6 +1113,7 @@ export const MESSAGES: Record<Lang, Messages> = {
             noResults: 'Żadna cywilizacja nie pasuje do filtrów.',
             reset: 'Wyczyść filtry',
             details: 'Szczegóły cywilizacji',
+            openDetails: 'Otwórz kartę',
             previous: 'Poprzednia',
             next: 'Następna',
             close: 'Zamknij',
@@ -1236,6 +1245,7 @@ export const MESSAGES: Record<Lang, Messages> = {
             noResults: 'Нет цивилизаций, соответствующих фильтрам.',
             reset: 'Сбросить фильтры',
             details: 'Сведения о цивилизации',
+            openDetails: 'Открыть карточку',
             previous: 'Предыдущая',
             next: 'Следующая',
             close: 'Закрыть',
@@ -1368,6 +1378,7 @@ export const MESSAGES: Record<Lang, Messages> = {
             noResults: '没有文明符合这些筛选条件。',
             reset: '重置筛选',
             details: '文明详情',
+            openDetails: '打开详情',
             previous: '上一个',
             next: '下一个',
             close: '关闭',
