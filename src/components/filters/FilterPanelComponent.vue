@@ -480,7 +480,14 @@
                 0 -16px 40px rgba(0, 0, 0, 0.65);
             opacity: 1;
             transform: translateY(100%);
-            transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+            /* Closed, its edge and its shadow would still show above the bottom of the screen */
+            visibility: hidden;
+            transition:
+                transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+                visibility 0.28s;
+        }
+        .filter-panel.open {
+            visibility: visible;
         }
         /* Grab handle */
         .filter-panel::before {
