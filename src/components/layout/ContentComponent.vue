@@ -474,7 +474,7 @@
         color: var(--color-neutral-500);
     }
     .hero-era {
-        color: var(--color-neutral-600);
+        color: var(--color-neutral-500);
     }
     .hero-steps {
         display: flex;

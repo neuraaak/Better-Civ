@@ -1,6 +1,6 @@
 <template>
     <header class="header">
-        <RouterLink class="brand" to="/" aria-label="Better-Civ">
+        <RouterLink class="brand" to="/">
             <!-- Hexagon of the B badge, holding a meander-shaped "B" -->
             <svg
                 class="brand-mark"
@@ -203,7 +203,7 @@
         color: var(--color-accent-300);
     }
     .game-link.locked {
-        color: var(--color-neutral-600);
+        color: var(--color-neutral-500);
     }
     .game-numeral {
         font: 500 11px var(--font-mono);

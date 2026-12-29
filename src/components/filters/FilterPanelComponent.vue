@@ -241,7 +241,7 @@
         font-size: 11px;
     }
     .filter-count {
-        color: var(--color-neutral-500);
+        color: var(--color-neutral-400);
         font: 500 10px/1 var(--font-mono);
     }
 
@@ -321,7 +321,7 @@
         color: var(--color-text);
     }
     .category-tile.excluded .category-tile-label {
-        color: var(--color-neutral-500);
+        color: var(--color-neutral-400);
         text-decoration: line-through;
     }
     .category-tile-actions {
@@ -333,8 +333,8 @@
     .include-button,
     .exclude-button {
         display: flex;
-        width: 20px;
-        height: 20px;
+        width: 24px;
+        height: 24px;
         align-items: center;
         justify-content: center;
         border-radius: 5px;

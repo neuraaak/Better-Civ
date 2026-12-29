@@ -32,6 +32,7 @@
                     <div
                         class="bar"
                         role="progressbar"
+                        :aria-label="researchName"
                         :aria-valuenow="research.progress"
                         aria-valuemin="0"
                         aria-valuemax="100"
@@ -437,7 +438,7 @@
     }
     .stage-key {
         margin: 0;
-        color: var(--color-neutral-600);
+        color: var(--color-neutral-500);
         font: 500 10px var(--font-mono);
         letter-spacing: 0.12em;
         text-transform: uppercase;

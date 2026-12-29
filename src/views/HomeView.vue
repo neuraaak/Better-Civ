@@ -530,7 +530,7 @@
         color: var(--color-neutral-500);
     }
     .era {
-        color: var(--color-neutral-600);
+        color: var(--color-neutral-500);
     }
     .pips {
         display: flex;
