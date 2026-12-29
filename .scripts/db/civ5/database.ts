@@ -13,7 +13,9 @@ const stagingSchemaPath = resolve(process.cwd(), '.scripts/db/civ5/staging-schem
 
 function createDatabase(path: string, schemaPath: string): DatabaseSync {
     const database = new DatabaseSync(path);
-    database.exec(readFileSync(schemaPath, 'utf8'));
+    // One transaction: otherwise each CREATE syncs the file to disk on its own,
+    // which takes several seconds on Windows.
+    database.exec(`BEGIN;\n${readFileSync(schemaPath, 'utf8')}\nCOMMIT;`);
     return database;
 }
 
