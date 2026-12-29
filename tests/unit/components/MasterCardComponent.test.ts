@@ -1,8 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { nextTick } from 'vue';
+import { mount, type VueWrapper } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import MasterCardComponent from '@/components/civilisations/MasterCardComponent.vue';
 import type { Civilization } from '@/types';
+import { swipe } from '../touch';
 
 describe('MasterCardComponent', () => {
     const civ: Civilization = {
@@ -224,17 +226,6 @@ describe('MasterCardComponent', () => {
     });
 
     describe('touch gestures', () => {
-        function swipe(element: Element, from: [number, number], to: [number, number]) {
-            const touchEvent = (type: string, [clientX, clientY]: [number, number]) => {
-                const event = new Event(type);
-                Object.defineProperty(event, 'touches', { value: [{ clientX, clientY }] });
-                element.dispatchEvent(event);
-            };
-            touchEvent('touchstart', from);
-            touchEvent('touchmove', to);
-            element.dispatchEvent(new Event('touchend'));
-        }
-
         // The touch listeners attach once the panel element is rendered
         async function mountPanel() {
             const wrapper = mount(MasterCardComponent, { props });
@@ -256,22 +247,121 @@ describe('MasterCardComponent', () => {
             const scroller = wrapper.find('.panel-scroll').element;
 
             scroller.scrollTop = 120;
-            swipe(wrapper.element, [200, 100], [200, 300]);
+            swipe(scroller, [200, 100], [200, 300]);
             expect(wrapper.emitted('close')).toBeUndefined();
 
             scroller.scrollTop = 0;
-            swipe(wrapper.element, [200, 100], [200, 300]);
+            swipe(scroller, [200, 100], [200, 300]);
             expect(wrapper.emitted('close')).toHaveLength(1);
         });
 
         it('ignores short moves and swipes up', async () => {
+            vi.useFakeTimers();
             const wrapper = await mountPanel();
 
-            swipe(wrapper.element, [200, 200], [170, 200]);
-            swipe(wrapper.element, [200, 300], [200, 100]);
+            swipe(wrapper.element, [200, 200], [170, 200], 1000);
+            swipe(wrapper.element, [200, 300], [200, 100], 1000);
+            vi.useRealTimers();
             expect(wrapper.emitted('next')).toBeUndefined();
             expect(wrapper.emitted('previous')).toBeUndefined();
             expect(wrapper.emitted('close')).toBeUndefined();
+        });
+
+        describe('with the neighbours beside the card', () => {
+            const neighbours = {
+                previous_civ: { ...civ, id: 2, name: 'Allemagne' },
+                next_civ: { ...civ, id: 3, name: 'Grèce' },
+            };
+            const track = (wrapper: VueWrapper) =>
+                wrapper.find('.panel-track').attributes('style') ?? '';
+
+            async function mountTrack(overrides = {}) {
+                // The hint of the first opening has its own test
+                localStorage.setItem('better-civ:swipe-hint', '1');
+                const wrapper = mount(MasterCardComponent, {
+                    props: { ...props, ...neighbours, ...overrides },
+                });
+                await wrapper.vm.$nextTick();
+                return wrapper;
+            }
+
+            beforeEach(() => {
+                vi.useFakeTimers();
+            });
+            afterEach(() => {
+                vi.useRealTimers();
+            });
+
+            it('keeps the neighbours out of reach until they slide in', async () => {
+                const wrapper = await mountTrack();
+                const pages = wrapper.findAll('.panel-page');
+
+                expect(pages.map(page => page.find('.hero-name').text())).toEqual([
+                    'France',
+                    'Grèce',
+                    'Allemagne',
+                ]);
+                expect(pages.map(page => page.attributes('inert') === 'true')).toEqual([
+                    false,
+                    true,
+                    true,
+                ]);
+            });
+
+            it('slides the next card in before changing civilization', async () => {
+                const wrapper = await mountTrack();
+
+                swipe(wrapper.element, [500, 200], [150, 210]);
+                await nextTick();
+                expect(track(wrapper)).toContain('translateX(-100%)');
+                expect(wrapper.emitted('next')).toBeUndefined();
+
+                vi.advanceTimersByTime(280);
+                await nextTick();
+                expect(wrapper.emitted('next')).toHaveLength(1);
+                expect(track(wrapper)).toBe('');
+            });
+
+            it('springs back after a short move', async () => {
+                const wrapper = await mountTrack();
+
+                swipe(wrapper.element, [500, 200], [420, 200], 1000);
+                await nextTick();
+                expect(track(wrapper)).toContain('translateX(0px)');
+                vi.advanceTimersByTime(280);
+                expect(wrapper.emitted('next')).toBeUndefined();
+            });
+
+            it('changes once when the button is pressed twice', async () => {
+                const wrapper = await mountTrack();
+
+                await wrapper.find('.panel-next').trigger('click');
+                await wrapper.find('.panel-next').trigger('click');
+                vi.advanceTimersByTime(600);
+                expect(wrapper.emitted('next')).toHaveLength(1);
+            });
+
+            it('shows the same neighbour on both sides of a list of two', async () => {
+                const wrapper = await mountTrack({ previous_civ: neighbours.next_civ });
+
+                expect(wrapper.findAll('.panel-page.next, .panel-page.previous')).toHaveLength(2);
+            });
+
+            it('leans aside once, the first time a card opens', async () => {
+                const open = () =>
+                    mount(MasterCardComponent, { props: { ...props, ...neighbours } });
+
+                const first = open();
+                vi.advanceTimersByTime(620);
+                await nextTick();
+                expect(track(first)).toContain('translateX(-34px)');
+                first.unmount();
+
+                const second = open();
+                vi.advanceTimersByTime(620);
+                await nextTick();
+                expect(track(second)).toBe('');
+            });
         });
     });
 });

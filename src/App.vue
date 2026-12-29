@@ -3,7 +3,11 @@
         <div v-if="DISPLAY_OPTIONS.ambientGlow" class="ambient-glow" aria-hidden="true"></div>
         <div class="ambient-dots" aria-hidden="true"></div>
 
-        <div class="page-inner">
+        <div
+            class="page-inner"
+            :class="{ behind: detailOpen }"
+            :style="{ '--view-top': `${viewTop}px` }"
+        >
             <HeaderComponent />
             <RouterView />
             <FooterComponent />
@@ -14,7 +18,8 @@
 <script setup lang="ts">
     // IMPORT
     // ##############
-    import { defineAsyncComponent, watchEffect } from 'vue';
+    import { storeToRefs } from 'pinia';
+    import { defineAsyncComponent, ref, watch, watchEffect } from 'vue';
     import { useRoute } from 'vue-router';
     import FooterComponent from './components/layout/FooterComponent.vue';
     import { DISPLAY_OPTIONS } from './data/displayOptions';
@@ -29,10 +34,16 @@
     // VARIABLES
     // ##############
     const store = useAppStore();
+    const { detailOpen } = storeToRefs(store);
     const route = useRoute();
+    /** Top of the visible part of the page, which steps back behind the phone detail sheet. */
+    const viewTop = ref(0);
 
     // HOOKS
     // ##############
+    watch(detailOpen, open => {
+        if (open) viewTop.value = window.scrollY;
+    });
     watchEffect(() => {
         // `meta.title` of the current route, see router/index.ts
         const { title } = route.meta;
@@ -97,6 +108,19 @@
             padding-right: max(16px, env(safe-area-inset-right));
             padding-bottom: calc(48px + env(safe-area-inset-bottom));
             padding-left: max(16px, env(safe-area-inset-left));
+            transform-origin: 50% var(--view-top);
+            transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .page-inner.behind {
+            transform: scale(0.94);
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .page-inner {
+            transition: none;
+        }
+        .page-inner.behind {
+            transform: none;
         }
     }
 </style>

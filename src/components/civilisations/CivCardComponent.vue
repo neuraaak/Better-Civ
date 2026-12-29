@@ -494,4 +494,21 @@
             gap: 4px;
         }
     }
+    @media (max-width: 800px) {
+        /* A long press previews the card: no text selection nor system menu over it */
+        .civ-card {
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        .civ-card:active {
+            transform: scale(0.975);
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .civ-card:active {
+            transform: none;
+        }
+    }
 </style>

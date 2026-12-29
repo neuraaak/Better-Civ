@@ -5,6 +5,7 @@ import ContentComponent from '@/components/layout/ContentComponent.vue';
 import type { LoadStatus } from '@/composables/useCivilizations';
 import { useAppStore } from '@/stores/app';
 import type { Civilization } from '@/types';
+import { swipe, touch } from '../touch';
 
 // Unmount between tests so window keydown listeners do not leak across tests
 enableAutoUnmount(afterEach);
@@ -540,12 +541,83 @@ describe('ContentComponent', () => {
             await wrapper.vm.$nextTick();
         };
 
+        /** The bottom bar and the rail live in <body>, out of the wrapper. */
+        const press = async (selector: string) => {
+            document.querySelector<HTMLElement>(selector)!.click();
+            await flushPromises();
+        };
+        const mountPhone = async (civilisations = mockCivilizations) => {
+            const wrapper = mountContent(civilisations);
+            await wrapper.vm.$nextTick();
+            return wrapper;
+        };
+
+        it('moves the filters and the grouping to a bottom bar', async () => {
+            const wrapper = await mountPhone();
+            const bar = document.querySelector('.bottom-bar')!;
+
+            expect(wrapper.find('.controls .filters-toggle').exists()).toBe(false);
+            expect(bar.querySelector('.filters-toggle')?.textContent).toContain('Filtres');
+            await press('.bottom-bar .sort-toggle button:last-child');
+            expect(wrapper.find('.tier-heading').exists()).toBe(false);
+        });
+
+        it('shows the tier rail only for a list with several tiers', async () => {
+            await mountPhone();
+            const letters = [...document.querySelectorAll('.tier-rail button')];
+            expect(letters.map(letter => letter.textContent)).toEqual(['A', 'B']);
+
+            await press('.bottom-bar .sort-toggle button:last-child');
+            expect(document.querySelector('.tier-rail')).toBeNull();
+        });
+
+        it('previews a card on a long press, then opens it', async () => {
+            vi.useFakeTimers();
+            const wrapper = await mountPhone();
+            touch(wrapper.find('.civ-card').element, 'touchstart', [100, 100]);
+            vi.advanceTimersByTime(420);
+            await wrapper.vm.$nextTick();
+
+            const preview = wrapper.find<HTMLDialogElement>('.civ-preview');
+            expect(preview.element.open).toBe(true);
+            expect(preview.text()).toContain('Gain +2 Production from each mine');
+
+            await preview.find('.preview-open').trigger('click');
+            vi.useRealTimers();
+            expect(preview.element.open).toBe(false);
+            expect(useAppStore().selectedCivId).toBe(2);
+            expect(useAppStore().detailOpen).toBe(true);
+        });
+
+        it('closes the detail sheet on the phone back button', async () => {
+            const wrapper = await mountPhone();
+            const entries = window.history.length;
+            useAppStore().openDetail(1);
+            await wrapper.vm.$nextTick();
+            expect(window.history.length).toBe(entries + 1);
+
+            window.dispatchEvent(new PopStateEvent('popstate'));
+            await wrapper.vm.$nextTick();
+            expect(useAppStore().detailOpen).toBe(false);
+        });
+
+        it('closes the filter sheet when it is pulled down', async () => {
+            await mountPhone();
+            const sheet = document.getElementById('filter-panel')!;
+            await press('.filters-toggle');
+            expect(sheet.classList).toContain('open');
+
+            swipe(sheet, [200, 100], [200, 300]);
+            await flushPromises();
+            expect(sheet.classList).not.toContain('open');
+        });
+
         it('moves the filter panel to <body> as a sheet and locks the page under it', async () => {
             const wrapper = mountContent();
             await wrapper.vm.$nextTick();
 
             expect(document.getElementById('filter-panel')?.parentElement).toBe(document.body);
-            await wrapper.find('.filters-toggle').trigger('click');
+            await press('.filters-toggle');
             expect(document.body.style.overflow).toBe('hidden');
         });
 
@@ -578,7 +650,7 @@ describe('ContentComponent', () => {
             expect(controls()).not.toContain('bar-hidden');
 
             await wrapper.find('.search-control input').trigger('blur');
-            await wrapper.find('.filters-toggle').trigger('click');
+            await press('.filters-toggle');
             await scrollTo(wrapper, 800);
             expect(controls()).not.toContain('bar-hidden');
         });

@@ -86,4 +86,9 @@
         color: var(--color-text);
         background: var(--color-surface);
     }
+    @media (max-width: 800px) {
+        .language-select {
+            height: 44px;
+        }
+    }
 </style>

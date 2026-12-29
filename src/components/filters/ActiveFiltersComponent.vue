@@ -161,4 +161,39 @@
     .clear-all:hover {
         color: var(--color-accent-300);
     }
+    @media (max-width: 800px) {
+        /* One row that scrolls sideways, up to the screen edges */
+        .active-filters {
+            flex-wrap: nowrap;
+            gap: 8px;
+            margin-inline: calc(-1 * max(16px, env(safe-area-inset-left)))
+                calc(-1 * max(16px, env(safe-area-inset-right)));
+            padding: 1px max(16px, env(safe-area-inset-right)) 1px
+                max(16px, env(safe-area-inset-left));
+            overflow-x: auto;
+            overscroll-behavior-x: contain;
+            scrollbar-width: none;
+        }
+        .active-filters > * {
+            flex: none;
+        }
+        .filter-pill {
+            height: 44px;
+            padding: 0 0 0 14px;
+            border-radius: 22px;
+            font-size: 14px;
+        }
+        .pill-remove {
+            width: 44px;
+            height: 44px;
+            margin-left: -7px;
+            border-radius: 22px;
+            font-size: 12px;
+        }
+        .clear-all {
+            height: 44px;
+            padding: 0 12px;
+            font-size: 14px;
+        }
+    }
 </style>
