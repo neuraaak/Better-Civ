@@ -1,7 +1,7 @@
 /**
  * "/" lands on the home page, then one route per game: Civilization V has its
- * tier list, VI and VII their work in progress page. The 403 and the unknown
- * paths own their own page.
+ * tier list, VI and VII their work in progress page. The legal notice, the 403
+ * and the unknown paths own their own page.
  */
 import {
     createRouter,
@@ -38,6 +38,12 @@ export const routes: RouteRecordRaw[] = [
         name: 'civilization-7',
         component: workInProgressView,
         meta: { title: 'Better Civ7' },
+    },
+    {
+        path: '/mentions-legales',
+        name: 'legal',
+        component: () => import('../views/LegalView.vue'),
+        meta: { title: 'Better Civ' },
     },
     {
         path: '/403',

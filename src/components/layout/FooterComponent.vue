@@ -7,6 +7,7 @@
             <a href="https://github.com/Eyefyre/civvapi">civvapi</a>,
             <a href="https://civilization.fandom.com/wiki/Civilization_V">Civilization Wiki</a>
         </span>
+        <RouterLink to="/mentions-legales">{{ t.ui.footerLegal }}</RouterLink>
         <!-- Written by the production build, see config/thirdPartyNotices.js -->
         <a href="/THIRD-PARTY-NOTICES.txt">{{ t.ui.footerLicenses }}</a>
     </footer>

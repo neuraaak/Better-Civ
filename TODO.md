@@ -16,11 +16,6 @@ Last full audit: 2026-12-29.
 - [ ] [Dependabot queue: group the updates (#39)](https://github.com/neuraaak/Better-Civ/issues/39).
       Critical advisories are fixed; `groups` and a higher PR limit remain.
 
-## Compliance and governance
-
-- [ ] [Add a legal notice and a short privacy statement (#61)](https://github.com/neuraaak/Better-Civ/issues/61).
-      Confirm the obligations on Legifrance first.
-
 ## Accessibility and user experience
 
 - [ ] [Add the page metadata (#65)](https://github.com/neuraaak/Better-Civ/issues/65).
