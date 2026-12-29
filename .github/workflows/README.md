@@ -35,7 +35,7 @@ dispatches start a run. `00-install-deps` is `workflow_call` only.
 | `type-check`       | `pnpm type-check` (`vue-tsc`, src + tests)           | yes      |
 | `security`         | `pnpm audit --audit-level high --prod`               | own lane |
 | `test-matrix`      | `pnpm test:coverage` (thresholds in vitest cfg)      | yes      |
-| `test-informative` | `pnpm test:coverage` on macOS and the next Node.js   | no       |
+| `test-informative` | `pnpm test:coverage` on the next Node.js major       | no       |
 | `test`             | result of `test-matrix`, as the single check `Tests` | yes      |
 | `build`            | `pnpm build` (Vite → `dist/` artifact)               | yes      |
 
@@ -44,15 +44,15 @@ Together they are `pnpm check` plus the dependency audit and the coverage gate.
 
 ## Test matrix
 
-| Node.js    | Ubuntu      | Windows  | macOS       |
-| ---------- | ----------- | -------- | ----------- |
-| 24 (LTS)   | blocking    | blocking | informative |
-| 26 (LTS)   | blocking    | blocking | informative |
-| 27 (alpha) | informative | —        | —           |
+| Node.js    | Ubuntu      | Windows  |
+| ---------- | ----------- | -------- |
+| 24 (LTS)   | blocking    | blocking |
+| 26 (LTS)   | blocking    | blocking |
+| 27 (alpha) | informative | —        |
 
 - Both groups start once `quality` and `type-check` pass.
-- `Tests` does not wait for the informative jobs: macOS runners are scarce on
-  GitHub. They are skipped on `main`, where `02-tag-sync` waits for all of `01-ci`.
+- `Tests` does not wait for the informative job, which is skipped on `main`.
+- No macOS: GitHub has few of these runners, and jobs can queue for long.
 - Production runs Node 26 only. `engines.node` stays on `26.x` because Railpack
   reads it to choose the production version, so the matrix installs with
   `--config.engine-strict=false`.

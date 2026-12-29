@@ -92,7 +92,7 @@ jobs:
       # would block every PR without making the shipped bundle any safer.
       - run: pnpm audit --audit-level high --prod
 
-  # Blocking matrix: both LTS lines of Node.js on the two OS with ample runners.
+  # Blocking matrix: both LTS lines of Node.js on Ubuntu and Windows.
   test-matrix:
     name: Tests (Node ${{ matrix.node }}, ${{ matrix.os }})
     needs: [quality, type-check]
@@ -130,9 +130,8 @@ jobs:
           path: coverage/
           retention-days: 7
 
-  # Informative only, so `Tests` does not wait for it: macOS runners are scarce
-  # and can queue for long, and the next Node.js major is still an alpha.
-  # Skipped on main: 02-tag-sync waits for every job here before it tags.
+  # Informative only, so `Tests` does not wait for it: the next Node.js major is
+  # still an alpha. Skipped on main, where it has no say in the release.
   test-informative:
     name: Tests, not blocking (Node ${{ matrix.node }}, ${{ matrix.os }})
     needs: [quality, type-check]
@@ -145,13 +144,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: macos-15
-            node: "24"
-          - os: macos-15
-            node: "26"
-          - os: ubuntu-24.04
-            node: "27"
+        os: [ubuntu-24.04]
+        node: ["27"]
     defaults:
       run:
         shell: bash
