@@ -20,8 +20,6 @@ Last full audit: 2026-12-29.
 
 - [ ] [Ship the third-party licence notices and credit the sources (#60)](https://github.com/neuraaak/Better-Civ/issues/60).
       OFL fonts, MIT libraries and Phosphor icons; check the civvapi licence.
-- [ ] [Add a LICENSE file (#42)](https://github.com/neuraaak/Better-Civ/issues/42).
-      MIT is declared in `package.json` and the README, but no license file exists.
 - [ ] [Add a legal notice and a short privacy statement (#61)](https://github.com/neuraaak/Better-Civ/issues/61).
       Confirm the obligations on Legifrance first.
 - [ ] [Add the missing community files (#69)](https://github.com/neuraaak/Better-Civ/issues/69).

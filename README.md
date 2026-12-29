@@ -121,4 +121,4 @@ Each preview deployment gets its own volume, empty at first: it downloads the da
 
 ## License
 
-This project is released under the MIT License.
+The code is released under the [MIT License](LICENSE).
