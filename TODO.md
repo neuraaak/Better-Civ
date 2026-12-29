@@ -22,8 +22,6 @@ Last full audit: 2026-12-29.
       OFL fonts, MIT libraries and Phosphor icons; check the civvapi licence.
 - [ ] [Add a legal notice and a short privacy statement (#61)](https://github.com/neuraaak/Better-Civ/issues/61).
       Confirm the obligations on Legifrance first.
-- [ ] [Add the missing community files (#69)](https://github.com/neuraaak/Better-Civ/issues/69).
-      Pull request and issue templates, code of conduct.
 
 ## Accessibility and user experience
 
