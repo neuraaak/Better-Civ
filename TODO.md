@@ -34,8 +34,6 @@ Last full audit: 2026-12-29.
 
 ## Release, tests and performance
 
-- [ ] [Bump the released version and publish release notes (#62)](https://github.com/neuraaak/Better-Civ/issues/62).
-      Production runs nine commits past the v2.6.0 tag shown in the footer.
 - [ ] [Add a browser smoke test of the production server to CI (#63)](https://github.com/neuraaak/Better-Civ/issues/63).
       Real server and build, CSP violations and axe-core included.
 
