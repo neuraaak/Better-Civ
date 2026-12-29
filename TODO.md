@@ -29,21 +29,11 @@ Last full audit: 2026-12-29.
 
 ## Accessibility and user experience
 
-- [ ] [Make the detail panel a modal dialog (#56)](https://github.com/neuraaak/Better-Civ/issues/56).
-      Keyboard focus escapes behind the overlay.
-- [ ] [Remember the chosen language and detect the browser language (#59)](https://github.com/neuraaak/Better-Civ/issues/59).
-      The site always starts in French, even after a choice.
-- [ ] [Replace role=button on the civilization cards (#57)](https://github.com/neuraaak/Better-Civ/issues/57).
-      Headings, tier and categories are hidden from screen readers.
-- [ ] [Fix the remaining WCAG AA defects (#58)](https://github.com/neuraaak/Better-Civ/issues/58).
-      Target size, contrast, progress bar name, tabs.
 - [ ] [Add the page metadata (#65)](https://github.com/neuraaak/Better-Civ/issues/65).
       Description, social preview, distinct titles.
 
 ## Release, tests and performance
 
-- [ ] [Bump the released version and publish release notes (#62)](https://github.com/neuraaak/Better-Civ/issues/62).
-      Production runs nine commits past the v2.6.0 tag shown in the footer.
 - [ ] [Add a browser smoke test of the production server to CI (#63)](https://github.com/neuraaak/Better-Civ/issues/63).
       Real server and build, CSP violations and axe-core included.
 
@@ -52,8 +42,6 @@ Last full audit: 2026-12-29.
 - [ ] [Tooling coherence (#40)](https://github.com/neuraaak/Better-Civ/issues/40).
       typescript-eslint skew, unused Prettier plugins, `.scripts/` outside CI,
       no security lint.
-- [ ] [Make the Civ V queries deterministic and share the schema version (#68)](https://github.com/neuraaak/Better-Civ/issues/68).
-      `LIMIT 1` without `ORDER BY`; version `2` written in two places.
 - [ ] [Split the oversized components and clear the SonarCloud findings (#66)](https://github.com/neuraaak/Better-Civ/issues/66).
       Seven files over 500 lines, 22 open findings.
 - [ ] [Remove dead code and orphan configuration (#67)](https://github.com/neuraaak/Better-Civ/issues/67).

@@ -109,7 +109,7 @@ a:hover {
     background: color-mix(in srgb, var(--color-accent) 30%, transparent);
 }
 input::placeholder {
-    color: var(--color-neutral-600);
+    color: var(--color-neutral-500);
 }
 
 ::-webkit-scrollbar {

@@ -33,8 +33,6 @@ export interface UiMessages {
     language: string;
     /** Accessible name of the tier filter group. */
     tiers: string;
-    /** Accessible name of a civilization card; `{name}` is replaced by the civilization. */
-    openDetails: string;
     /** Accessible name of the game navigation in the header. */
     games: string;
     /** Tooltip of the disabled game tabs. */
@@ -233,7 +231,6 @@ export const MESSAGES: Record<Lang, Messages> = {
             tagline: 'Tier list · Current meta',
             language: 'Language',
             tiers: 'Tiers',
-            openDetails: 'Open details for {name}',
             games: 'Games',
             comingSoon: 'Coming soon',
             filtersButton: 'Filters',
@@ -365,7 +362,6 @@ export const MESSAGES: Record<Lang, Messages> = {
             tagline: 'Tier-Liste · Aktuelle Meta',
             language: 'Sprache',
             tiers: 'Stufen',
-            openDetails: 'Details zu {name} öffnen',
             games: 'Spiele',
             comingSoon: 'Demnächst verfügbar',
             filtersButton: 'Filter',
@@ -493,7 +489,6 @@ export const MESSAGES: Record<Lang, Messages> = {
             tagline: 'Tier list · Meta actual',
             language: 'Idioma',
             tiers: 'Niveles',
-            openDetails: 'Abrir los detalles de {name}',
             games: 'Juegos',
             comingSoon: 'Próximamente',
             filtersButton: 'Filtros',
@@ -629,7 +624,6 @@ export const MESSAGES: Record<Lang, Messages> = {
             tagline: 'Tier list · Méta actuelle',
             language: 'Langue',
             tiers: 'Tiers',
-            openDetails: 'Ouvrir les détails de {name}',
             games: 'Jeux',
             comingSoon: 'Bientôt disponible',
             filtersButton: 'Filtres',
@@ -765,7 +759,6 @@ export const MESSAGES: Record<Lang, Messages> = {
             tagline: 'Tier list · Meta attuale',
             language: 'Lingua',
             tiers: 'Livelli',
-            openDetails: 'Apri i dettagli di {name}',
             games: 'Giochi',
             comingSoon: 'Prossimamente',
             filtersButton: 'Filtri',
@@ -890,7 +883,6 @@ export const MESSAGES: Record<Lang, Messages> = {
             tagline: 'ティアリスト · 現在のメタ',
             language: '言語',
             tiers: 'ティア',
-            openDetails: '{name}の詳細を開く',
             games: 'ゲーム',
             comingSoon: '近日公開',
             filtersButton: 'フィルター',
@@ -1009,7 +1001,6 @@ export const MESSAGES: Record<Lang, Messages> = {
             tagline: '티어 리스트 · 현재 메타',
             language: '언어',
             tiers: '티어',
-            openDetails: '{name} 상세 정보 열기',
             games: '게임',
             comingSoon: '출시 예정',
             filtersButton: '필터',
@@ -1128,7 +1119,6 @@ export const MESSAGES: Record<Lang, Messages> = {
             tagline: 'Tier lista · Aktualna meta',
             language: 'Język',
             tiers: 'Poziomy',
-            openDetails: 'Otwórz szczegóły: {name}',
             games: 'Gry',
             comingSoon: 'Wkrótce dostępne',
             filtersButton: 'Filtry',
@@ -1260,7 +1250,6 @@ export const MESSAGES: Record<Lang, Messages> = {
             tagline: 'Тир-лист · Текущая мета',
             language: 'Язык',
             tiers: 'Уровни',
-            openDetails: 'Открыть сведения: {name}',
             games: 'Игры',
             comingSoon: 'Скоро',
             filtersButton: 'Фильтры',
@@ -1393,7 +1382,6 @@ export const MESSAGES: Record<Lang, Messages> = {
             tagline: '强度榜 · 当前版本',
             language: '语言',
             tiers: '等级',
-            openDetails: '打开{name}的详情',
             games: '游戏',
             comingSoon: '即将推出',
             filtersButton: '筛选',

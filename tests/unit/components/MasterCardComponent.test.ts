@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import MasterCardComponent from '@/components/civilisations/MasterCardComponent.vue';
@@ -97,6 +97,48 @@ describe('MasterCardComponent', () => {
 
         await tabs[1].trigger('click');
         expect(wrapper.find('.item-title strong').text()).toBe('Château');
+    });
+
+    it('links the tabs to their panel', async () => {
+        const wrapper = mount(MasterCardComponent, { props });
+        const tabs = wrapper.findAll('[role="tab"]');
+        const panel = wrapper.find('[role="tabpanel"]');
+
+        expect(wrapper.find('[role="tablist"]').attributes('aria-label')).toBe('Éléments uniques');
+        expect(tabs.map(tab => tab.attributes('aria-controls'))).toEqual(
+            Array(3).fill(panel.attributes('id'))
+        );
+        expect(panel.attributes('aria-labelledby')).toBe(tabs[0].attributes('id'));
+
+        await tabs[1].trigger('click');
+        expect(panel.attributes('aria-labelledby')).toBe(tabs[1].attributes('id'));
+        // A single tab stop, on the active tab
+        expect(tabs.map(tab => tab.attributes('tabindex'))).toEqual(['-1', '0', '-1']);
+    });
+
+    it('moves between the tabs with the keyboard, without changing civilization', async () => {
+        const onWindowKeydown = vi.fn();
+        window.addEventListener('keydown', onWindowKeydown);
+        const wrapper = mount(MasterCardComponent, { props, attachTo: document.body });
+        const tabs = wrapper.findAll<HTMLElement>('[role="tab"]');
+        const press = async (key: string) => {
+            await wrapper.find('[role="tablist"]').trigger('keydown', { key });
+            return tabs.findIndex(tab => tab.element === document.activeElement);
+        };
+
+        expect(await press('ArrowRight')).toBe(1);
+        expect(tabs[1].attributes('aria-selected')).toBe('true');
+        // The empty improvements tab is skipped
+        expect(await press('ArrowRight')).toBe(0);
+        expect(await press('ArrowLeft')).toBe(1);
+        expect(await press('Home')).toBe(0);
+        expect(await press('End')).toBe(1);
+        expect(onWindowKeydown).not.toHaveBeenCalled();
+
+        await press('Escape');
+        expect(onWindowKeydown).toHaveBeenCalledTimes(1);
+        window.removeEventListener('keydown', onWindowKeydown);
+        wrapper.unmount();
     });
 
     it('shows the stats, yields and collapsible strategy the database carries', async () => {

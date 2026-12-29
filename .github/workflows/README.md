@@ -7,7 +7,7 @@ chain follows the shared `00`–`04` architecture; this repo uses the first thre
 ```text
 00-install-deps  ← primes the pnpm store cache (keyed on pnpm-lock.yaml)
 01-ci            ← format, lint, type-check, audit, tests + coverage gate, build
-02-tag-sync      ← orchestrator: CI gate → immutable vX.Y.Z tag
+02-tag-sync      ← orchestrator: CI gate → immutable vX.Y.Z tag + GitHub release
 ```
 
 There is no `03-publish` (the app is private, nothing goes to a registry) and
@@ -66,10 +66,16 @@ Together they are `pnpm check` plus the dependency audit and the coverage gate.
 
 | Context                            | `tag_action` | Tag                 |
 | ---------------------------------- | ------------ | ------------------- |
-| push to `main`, version is new     | `create`     | `vX.Y.Z`            |
+| push to `main`, version is new     | `create`     | `vX.Y.Z` + release  |
 | push to `main`, tag already exists | `skip`       | none                |
 | `workflow_dispatch` off `main`     | `preview`    | none                |
 | pull request                       | —            | none (`01-ci` only) |
+
+- **Release notes**: git-cliff writes them from the commits since the previous
+  tag, with the groups of `cliff.toml`.
+- **Forgotten bump**: in `skip` mode, the run shows a warning that lists the
+  `feat` and `fix` commits made since the last tag. It never fails, because
+  Coolify has already deployed them.
 
 ## Tag immutability
 

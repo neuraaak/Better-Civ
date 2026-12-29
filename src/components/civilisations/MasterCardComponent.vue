@@ -40,7 +40,7 @@
                     class="hero-medallion"
                 />
                 <p class="hero-rank">{{ ui.tier }} {{ badge.letter }} · {{ badge.rank }}</p>
-                <h1 class="hero-name">{{ displayName }}</h1>
+                <h2 class="hero-name">{{ displayName }}</h2>
                 <div class="hero-rules" aria-hidden="true"><i></i><i></i><i></i></div>
                 <div v-if="civ.tags_id?.length" class="panel-tags">
                     <CivTagComponent
@@ -63,9 +63,9 @@
                 </section>
 
                 <section v-if="leader?.name" class="panel-section">
-                    <h2 class="section-heading">
+                    <h3 class="section-heading">
                         <PhIcon name="crown-simple" /><span>{{ ui.leader }}</span>
-                    </h2>
+                    </h3>
                     <div class="leader-block">
                         <div class="leader-portrait">
                             <img v-if="leader.icon" :src="leader.icon" alt="" />
@@ -83,18 +83,27 @@
                 </section>
 
                 <section v-if="items.length" class="panel-section">
-                    <h2 class="section-heading">
+                    <h3 class="section-heading">
                         <PhIcon name="seal-check" /><span>{{ ui.uniqueElements }}</span>
-                    </h2>
-                    <div class="item-tabs" role="tablist">
+                    </h3>
+                    <div
+                        ref="tablist"
+                        class="item-tabs"
+                        role="tablist"
+                        :aria-label="ui.uniqueElements"
+                        @keydown="onTabKeydown"
+                    >
                         <button
                             v-for="tab in tabs"
+                            :id="`${tabsId}-${tab.key}`"
                             :key="tab.key"
                             type="button"
                             role="tab"
                             class="item-tab"
                             :class="{ active: tab.key === activeTab, empty: !tab.count }"
                             :aria-selected="tab.key === activeTab"
+                            :aria-controls="`${tabsId}-panel`"
+                            :tabindex="tab.key === activeTab ? 0 : -1"
                             :disabled="!tab.count"
                             @click="activeTab = tab.key"
                         >
@@ -103,76 +112,91 @@
                         </button>
                     </div>
 
-                    <article v-for="item in items" :key="item.name" class="unique-item">
-                        <div class="item-body">
-                            <div class="item-head">
-                                <span class="item-icon">
-                                    <img v-if="item.icon" :src="item.icon" alt="" />
-                                    <PhIcon v-else :name="item.fallbackIcon" />
-                                </span>
-                                <div class="item-title">
-                                    <strong>{{ item.name }}</strong>
-                                    <span>{{ item.sub }}</span>
-                                </div>
-                            </div>
-                            <div v-if="item.stats.length" class="item-stats">
-                                <div v-for="stat in item.stats" :key="stat.key" class="item-stat">
-                                    <span class="item-stat-key">
-                                        <PhIcon :name="stat.icon" />{{ stat.key }}
+                    <div
+                        :id="`${tabsId}-panel`"
+                        class="item-panel"
+                        role="tabpanel"
+                        tabindex="0"
+                        :aria-labelledby="`${tabsId}-${activeTab}`"
+                    >
+                        <article v-for="item in items" :key="item.name" class="unique-item">
+                            <div class="item-body">
+                                <div class="item-head">
+                                    <span class="item-icon">
+                                        <img v-if="item.icon" :src="item.icon" alt="" />
+                                        <PhIcon v-else :name="item.fallbackIcon" />
                                     </span>
-                                    <span class="item-stat-value">{{ stat.value }}</span>
+                                    <div class="item-title">
+                                        <strong>{{ item.name }}</strong>
+                                        <span>{{ item.sub }}</span>
+                                    </div>
                                 </div>
+                                <div v-if="item.stats.length" class="item-stats">
+                                    <div
+                                        v-for="stat in item.stats"
+                                        :key="stat.key"
+                                        class="item-stat"
+                                    >
+                                        <span class="item-stat-key">
+                                            <PhIcon :name="stat.icon" />{{ stat.key }}
+                                        </span>
+                                        <span class="item-stat-value">{{ stat.value }}</span>
+                                    </div>
+                                </div>
+                                <div v-if="item.yields.length" class="item-chips">
+                                    <span class="item-chips-label">{{ ui.yieldsLabel }}</span>
+                                    <span
+                                        v-for="output in item.yields"
+                                        :key="output.label"
+                                        class="item-chip"
+                                    >
+                                        <PhIcon
+                                            :name="output.icon"
+                                            :style="{ color: output.color }"
+                                        />{{ output.value }} {{ output.label }}
+                                    </span>
+                                </div>
+                                <div v-if="item.terrains.length" class="item-chips">
+                                    <span class="item-chips-label">{{ ui.terrainsLabel }}</span>
+                                    <span
+                                        v-for="terrain in item.terrains"
+                                        :key="terrain"
+                                        class="item-chip plain"
+                                        >{{ terrain }}</span
+                                    >
+                                </div>
+                                <p v-if="item.description" class="item-description">
+                                    {{ item.description }}
+                                </p>
                             </div>
-                            <div v-if="item.yields.length" class="item-chips">
-                                <span class="item-chips-label">{{ ui.yieldsLabel }}</span>
-                                <span
-                                    v-for="output in item.yields"
-                                    :key="output.label"
-                                    class="item-chip"
-                                >
-                                    <PhIcon
-                                        :name="output.icon"
-                                        :style="{ color: output.color }"
-                                    />{{ output.value }} {{ output.label }}
-                                </span>
-                            </div>
-                            <div v-if="item.terrains.length" class="item-chips">
-                                <span class="item-chips-label">{{ ui.terrainsLabel }}</span>
-                                <span
-                                    v-for="terrain in item.terrains"
-                                    :key="terrain"
-                                    class="item-chip plain"
-                                    >{{ terrain }}</span
-                                >
-                            </div>
-                            <p v-if="item.description" class="item-description">
-                                {{ item.description }}
+                            <button
+                                v-if="item.strategy"
+                                type="button"
+                                class="item-strategy-toggle"
+                                :aria-expanded="expanded.has(item.name)"
+                                @click="toggleStrategy(item.name)"
+                            >
+                                <PhIcon name="lightbulb" />{{ ui.strategyTips }}
+                                <PhIcon
+                                    name="caret-down"
+                                    class="item-caret"
+                                    :class="{ open: expanded.has(item.name) }"
+                                />
+                            </button>
+                            <p
+                                v-if="item.strategy && expanded.has(item.name)"
+                                class="item-strategy"
+                            >
+                                {{ item.strategy }}
                             </p>
-                        </div>
-                        <button
-                            v-if="item.strategy"
-                            type="button"
-                            class="item-strategy-toggle"
-                            :aria-expanded="expanded.has(item.name)"
-                            @click="toggleStrategy(item.name)"
-                        >
-                            <PhIcon name="lightbulb" />{{ ui.strategyTips }}
-                            <PhIcon
-                                name="caret-down"
-                                class="item-caret"
-                                :class="{ open: expanded.has(item.name) }"
-                            />
-                        </button>
-                        <p v-if="item.strategy && expanded.has(item.name)" class="item-strategy">
-                            {{ item.strategy }}
-                        </p>
-                    </article>
+                        </article>
+                    </div>
                 </section>
 
                 <section v-if="history" class="panel-section">
-                    <h2 class="section-heading">
+                    <h3 class="section-heading">
                         <PhIcon name="book-open-text" /><span>{{ ui.history }}</span>
-                    </h2>
+                    </h3>
                     <blockquote class="civilization-description">
                         <span class="quote-mark open" aria-hidden="true">&ldquo;</span>
                         <p>{{ history }}</p>
@@ -203,7 +227,7 @@
 
 <script setup lang="ts">
     import { useSwipe } from '@vueuse/core';
-    import { computed, ref, watch } from 'vue';
+    import { computed, ref, useId, watch } from 'vue';
     import type { UniqueItemDto } from '../../api/civApi';
     import { useMessages } from '../../i18n/useMessages';
     import { useAppStore } from '../../stores/app';
@@ -305,6 +329,27 @@
         { immediate: true }
     );
     const items = computed(() => groups.value[activeTab.value]);
+
+    const tabsId = useId();
+    const tablist = ref<HTMLElement | null>(null);
+    /** Arrow keys, Home and End pick a tab; the empty ones are skipped. */
+    function onTabKeydown(event: KeyboardEvent) {
+        const keys = tabs.value.filter(tab => tab.count).map(tab => tab.key);
+        const current = keys.indexOf(activeTab.value);
+        const targets: Record<string, number> = {
+            ArrowRight: (current + 1) % keys.length,
+            ArrowLeft: (current - 1 + keys.length) % keys.length,
+            Home: 0,
+            End: keys.length - 1,
+        };
+        const target = targets[event.key];
+        if (target === undefined) return;
+        event.preventDefault();
+        // Outside the tabs, Left and Right change civilization (see ContentComponent)
+        event.stopPropagation();
+        activeTab.value = keys[target];
+        tablist.value?.querySelector<HTMLElement>(`[id="${tabsId}-${activeTab.value}"]`)?.focus();
+    }
 
     const expanded = ref(new Set<string>());
     function toggleStrategy(name: string) {
@@ -757,6 +802,13 @@
         color: var(--color-neutral-500);
         font: 500 10px/1 var(--font-mono);
         letter-spacing: 0.04em;
+    }
+    .item-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        min-width: 0;
+        border-radius: var(--radius-md);
     }
     .unique-item {
         overflow: hidden;

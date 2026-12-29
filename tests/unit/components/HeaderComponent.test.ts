@@ -24,10 +24,10 @@ describe('HeaderComponent', () => {
         expect(wrapper.findComponent({ name: 'SelectLanguageComponent' }).exists()).toBe(true);
     });
 
-    it('draws the hexagon logo inline with an accessible brand link', () => {
+    it('draws the hexagon logo inline, in a link named by its visible text', () => {
         const wrapper = mount(HeaderComponent, { global: { plugins: [router] } });
 
-        expect(wrapper.find('a.brand').attributes('aria-label')).toBe('Better-Civ');
+        expect(wrapper.find('a.brand').attributes()).not.toHaveProperty('aria-label');
         expect(wrapper.find('a.brand').attributes('href')).toBe('/');
         expect(wrapper.find('svg.brand-mark').attributes('aria-hidden')).toBe('true');
         expect(wrapper.findAll('svg.brand-mark path')).toHaveLength(3);

@@ -20,15 +20,29 @@ describe('CivCardComponent', () => {
     it('renders the compact portrait composition from the tier-list design', () => {
         const wrapper = mount(CivCardComponent, { props: mockCivilization });
 
-        const card = wrapper.find('article.portrait-card');
-        expect(card.attributes('role')).toBe('button');
-        expect(card.attributes('tabindex')).toBe('0');
+        expect(wrapper.find('article.portrait-card').exists()).toBe(true);
         expect(wrapper.find('.card-visual').attributes('src')).toBe('/img/civ5-card-bg.webp');
         expect(wrapper.find('h2').text()).toBe('France');
-        expect(card.attributes('aria-label')).toBe('Ouvrir les détails de France');
         expect(wrapper.findComponent({ name: 'CivTierComponent' }).exists()).toBe(true);
         expect(wrapper.findAllComponents({ name: 'CivTagComponent' })).toHaveLength(2);
     });
+
+    it.each(['portrait', 'classic'] as const)(
+        'opens from a button in the heading of a neutral %s article',
+        variant => {
+            const wrapper = mount(CivCardComponent, { props: { ...mockCivilization, variant } });
+            const card = wrapper.find('article');
+            const button = card.find('h2 > button');
+
+            expect(card.attributes()).not.toHaveProperty('role');
+            expect(card.attributes()).not.toHaveProperty('tabindex');
+            expect(card.attributes()).not.toHaveProperty('aria-label');
+            // The visible name is the accessible name
+            expect(button.text()).toBe('France');
+            expect(button.attributes()).not.toHaveProperty('aria-label');
+            expect(button.attributes('aria-haspopup')).toBe('dialog');
+        }
+    );
 
     it('names the rank and the leader under the centred badge', () => {
         const wrapper = mount(CivCardComponent, {
@@ -80,29 +94,24 @@ describe('CivCardComponent', () => {
 
         const card = wrapper.find('.portrait-card');
         expect(card.classes()).toContain('selected');
-        expect(card.attributes('aria-pressed')).toBe('true');
     });
 
-    it.each(['click', 'keydown.enter', 'keydown.space'])(
-        'opens the details panel on %s',
-        async event => {
-            const wrapper = mount(CivCardComponent, { props: mockCivilization });
-            const card = wrapper.find('.portrait-card');
+    it('opens the details panel', async () => {
+        const wrapper = mount(CivCardComponent, { props: mockCivilization });
 
-            await card.trigger(event);
+        await wrapper.find('.card-open').trigger('click');
 
-            const store = useAppStore();
-            expect(store.selectedCivId).toBe(1);
-            expect(store.detailOpen).toBe(true);
-        }
-    );
+        const store = useAppStore();
+        expect(store.selectedCivId).toBe(1);
+        expect(store.detailOpen).toBe(true);
+    });
 
     it('keeps the details panel open after a second activation', async () => {
         const wrapper = mount(CivCardComponent, { props: mockCivilization });
-        const card = wrapper.find('.portrait-card');
+        const button = wrapper.find('.card-open');
 
-        await card.trigger('click');
-        await card.trigger('click');
+        await button.trigger('click');
+        await button.trigger('click');
 
         expect(useAppStore().detailOpen).toBe(true);
     });
@@ -131,7 +140,7 @@ describe('CivCardComponent', () => {
             props: { ...mockCivilization, variant: 'classic' },
         });
 
-        await wrapper.find('.classic-card').trigger('click');
+        await wrapper.find('.card-open').trigger('click');
 
         expect(useAppStore().selectedCivId).toBe(1);
     });

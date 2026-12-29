@@ -27,6 +27,7 @@ describe('WorkInProgressView.vue', () => {
         expect(wrapper.find('.turns').text()).toBe('VIII');
         expect(wrapper.find('.bar-fill').attributes('style')).toContain('width: 64%');
         expect(wrapper.find('.bar').attributes('aria-valuenow')).toBe('64');
+        expect(wrapper.find('.bar').attributes('aria-label')).toBe('Tier list Civilization VI');
         // Stage 2 of 4 is running, the two before it are done
         expect(stageStates(wrapper)).toEqual(['done', 'done', 'current', 'todo']);
         expect(wrapper.findAll('.stage-key')[2].text()).toBe('En cours');

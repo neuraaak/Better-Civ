@@ -181,16 +181,17 @@ describe('ContentComponent', () => {
             expect(document.activeElement).toBe(wrapper.find('.filters-toggle').element);
         });
 
-        it('closes the filter panel before the detail panel on Escape', async () => {
+        it('closes the detail panel, which covers the filter panel, first on Escape', async () => {
             const wrapper = mountContent();
-            useAppStore().openDetail(1);
             await openFilters(wrapper);
-
-            window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+            useAppStore().openDetail(1);
             await wrapper.vm.$nextTick();
 
-            expect(wrapper.find('.filter-panel').classes()).not.toContain('open');
-            expect(useAppStore().detailOpen).toBe(true);
+            await wrapper.find('.detail-panel').trigger('keydown', { key: 'Escape' });
+            await wrapper.vm.$nextTick();
+
+            expect(useAppStore().detailOpen).toBe(false);
+            expect(wrapper.find('.filter-panel').classes()).toContain('open');
         });
 
         it('includes a category from its tile and excludes another one', async () => {
@@ -273,7 +274,7 @@ describe('ContentComponent', () => {
             expect(pills().map(pill => pill.text())).toEqual([
                 'InclureMilitaire',
                 'ExclureScience',
-                'TierBRoyaume', // kind, badge letter, rank
+                'TierTier B · RoyaumeBRoyaume', // kind, badge (hidden label, letter), rank
             ]);
             expect(pills()[2].findComponent({ name: 'CivTierComponent' }).props('size')).toBe(18);
             expect(pills()[0].find('.pill-remove').attributes('aria-label')).toBe(
@@ -352,18 +353,47 @@ describe('ContentComponent', () => {
             await wrapper.vm.$nextTick();
         };
 
+        const isOpen = (wrapper: VueWrapper) =>
+            wrapper.find<HTMLDialogElement>('dialog.detail-panel').element.open;
+
         it('is closed initially', () => {
             const wrapper = mountContent();
 
-            expect(wrapper.find('.content-overlay').classes()).toContain('hidden');
-            expect(wrapper.find('.detail-panel').classes()).not.toContain('open');
+            expect(isOpen(wrapper)).toBe(false);
+        });
+
+        it('opens as a modal dialog, without a second <h1>', async () => {
+            const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal');
+            const wrapper = mountContent();
+            await openCiv(wrapper, 1);
+
+            expect(showModal).toHaveBeenCalledTimes(1);
+            expect(wrapper.find('.detail-panel').attributes('aria-label')).toBeTruthy();
+            expect(wrapper.findAll('h1')).toHaveLength(1);
+            expect(wrapper.find('.detail-panel h2').text()).toBe('France');
+            showModal.mockRestore();
+        });
+
+        it('opens again when the page is shown with a civilization still selected', () => {
+            useAppStore().openDetail(1);
+
+            expect(isOpen(mountContent())).toBe(true);
+        });
+
+        it('follows a closing started by the browser', async () => {
+            const wrapper = mountContent();
+            await openCiv(wrapper, 1);
+
+            wrapper.find<HTMLDialogElement>('.detail-panel').element.close();
+
+            expect(useAppStore().detailOpen).toBe(false);
         });
 
         it('opens on the selected civilization and highlights its card', async () => {
             const wrapper = mountContent();
             await openCiv(wrapper, 1);
 
-            expect(wrapper.find('.detail-panel').classes()).toContain('open');
+            expect(isOpen(wrapper)).toBe(true);
             const panel = wrapper.findComponent({ name: 'MasterCardComponent' });
             expect(panel.props('civ')).toMatchObject({ id: 1, name: 'France' });
             expect(panel.props('position')).toBe('III / III');
@@ -391,13 +421,16 @@ describe('ContentComponent', () => {
             const wrapper = mountContent();
             await openCiv(wrapper, 1);
 
-            window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+            await wrapper.find('.detail-panel').trigger('keydown', { key: 'Escape' });
             await wrapper.vm.$nextTick();
-            expect(wrapper.find('.detail-panel').classes()).not.toContain('open');
+            expect(isOpen(wrapper)).toBe(false);
 
             await openCiv(wrapper, 1);
-            await wrapper.find('.content-overlay').trigger('click');
-            expect(wrapper.find('.detail-panel').classes()).not.toContain('open');
+            await wrapper.find('.panel-scroll').trigger('click');
+            expect(isOpen(wrapper)).toBe(true);
+            // A click on the backdrop targets the dialog itself
+            await wrapper.find('.detail-panel').trigger('click');
+            expect(isOpen(wrapper)).toBe(false);
         });
 
         it('moves to the neighbouring civilization from the panel buttons', async () => {
@@ -415,14 +448,14 @@ describe('ContentComponent', () => {
 
         it('focuses the close button on open and gives focus back to the card on close', async () => {
             const wrapper = mountContent();
-            const card = wrapper.find<HTMLElement>('.portrait-card');
+            const card = wrapper.find<HTMLElement>('.card-open');
             card.element.focus();
 
             await card.trigger('click');
             await flushPromises();
             expect(document.activeElement?.classList.contains('panel-close')).toBe(true);
 
-            window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+            await wrapper.find('.detail-panel').trigger('keydown', { key: 'Escape' });
             await flushPromises();
             expect(document.activeElement).toBe(card.element);
         });

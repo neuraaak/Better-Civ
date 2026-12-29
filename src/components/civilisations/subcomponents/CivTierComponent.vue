@@ -1,11 +1,5 @@
 <template>
-    <span
-        class="tier-badge"
-        :class="`tier-${badge.key}`"
-        :style="badgeStyle"
-        :aria-label="label"
-        :title="label"
-    >
+    <span class="tier-badge" :class="`tier-${badge.key}`" :style="badgeStyle" :title="label">
         <svg v-if="badge.laurel" class="tier-laurel" viewBox="-50 -50 100 100" aria-hidden="true">
             <ellipse
                 v-for="(leaf, index) in LAUREL_LEAVES"
@@ -20,7 +14,8 @@
         <span class="tier-rim"></span>
         <span v-if="badge.ornament !== 'none'" class="tier-ornament" :class="badge.ornament"></span>
         <span class="tier-face"></span>
-        <span class="tier-letter">{{ badge.letter }}</span>
+        <span class="sr-only">{{ label }}</span>
+        <span class="tier-letter" aria-hidden="true">{{ badge.letter }}</span>
     </span>
 </template>
 

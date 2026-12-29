@@ -3,10 +3,11 @@ name: 02 · Tag Sync
 # Release orchestration — three modes driven by tag_action:
 #
 #   create  — push to main, vX.Y.Z tag doesn't exist yet
-#               → create immutable vX.Y.Z (no floating vX-latest alias)
+#               → create immutable vX.Y.Z (no floating vX-latest alias) and its
+#                 GitHub release, with notes written by git-cliff (cliff.toml)
 #
 #   skip    — push to main, vX.Y.Z already exists (chore/fix without version bump)
-#               → no tag
+#               → no tag; warns when an unreleased feat or fix is waiting
 #
 #   preview — workflow_dispatch from a non-main branch
 #               → no tag ever created; CI gate + version resolution only
@@ -41,7 +42,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
-      contents: write # push tags
+      contents: write # push tags, create releases
     outputs:
       tag_action: ${{ steps.gate.outputs.tag_action }} # create | skip | preview
       version: ${{ steps.version.outputs.version }}
@@ -86,6 +87,17 @@ jobs:
           if git rev-parse -q --verify "refs/tags/$TAG_NAME" >/dev/null; then
             echo "tag_action=skip" >> "$GITHUB_OUTPUT"
             echo "Tag $TAG_NAME already exists — nothing to release."
+            # Coolify deploys main anyway: say so when production outruns the version
+            PENDING=$(git log --format='- %h %s' "$TAG_NAME..HEAD" \
+              | grep -E '^- [0-9a-f]+ (feat|fix)(\([^)]*\))?!?:' || true)
+            if [ -n "$PENDING" ]; then
+              COUNT=$(printf '%s\n' "$PENDING" | wc -l)
+              echo "::warning file=package.json,title=Version not bumped::$COUNT feat/fix commit(s) on main since $TAG_NAME. Bump the version in package.json to release them."
+              {
+                echo "## ⚠️ Not released since $TAG_NAME"
+                printf '%s\n' "$PENDING"
+              } >> "$GITHUB_STEP_SUMMARY"
+            fi
           else
             echo "tag_action=create" >> "$GITHUB_OUTPUT"
             echo "Version $VERSION is new — will release $TAG_NAME."
@@ -103,8 +115,17 @@ jobs:
           TAG_NAME: ${{ steps.gate.outputs.tag_name }}
         run: |
           git tag "$TAG_NAME"            # NEVER -f: the release tag is immutable
+          # Before the push: if git-cliff fails, no tag is left without its notes
+          npx --yes git-cliff@2.14.2 --latest --strip all --output "$RUNNER_TEMP/notes.md"
           git push origin "$TAG_NAME"
           echo "✅ Created $TAG_NAME"
+
+      - name: Create release
+        if: steps.gate.outputs.tag_action == 'create'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ steps.gate.outputs.tag_name }}
+        run: gh release create "$TAG_NAME" --verify-tag --title "$TAG_NAME" --notes-file "$RUNNER_TEMP/notes.md"
 
       - name: Summary
         env:
@@ -116,6 +137,6 @@ jobs:
             echo "- **Version**: $VERSION"
             echo "- **Action**: \`$TAG_ACTION\`"
             if [ "$TAG_ACTION" = "create" ]; then
-              echo "- **Tag**: \`v$VERSION\` (immutable)"
+              echo "- **Tag**: \`v$VERSION\` (immutable), with its GitHub release"
             fi
           } >> "$GITHUB_STEP_SUMMARY"

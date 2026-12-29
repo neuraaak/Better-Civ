@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CIV5_LANGUAGES, CIV5_RESOURCE_KINDS } from '../../../../../.scripts/db/civ5/constants';
 import { buildCiv5Database } from '../../../../../.scripts/db/civ5/import';
+import { SCHEMA_VERSION } from '../../../../../server/database';
 
 const directories: string[] = [];
 afterEach(() => directories.splice(0).forEach(directory => rmSync(directory, { recursive: true })));
@@ -39,7 +40,7 @@ describe('buildCiv5Database', () => {
         expect(existsSync(join(directory, 'civilization-5.staging.sqlite'))).toBe(false);
         expect(
             JSON.parse(readFileSync(join(directory, 'civilization-5.manifest.json'), 'utf8'))
-        ).toMatchObject({ schema_version: 2 });
+        ).toMatchObject({ schema_version: SCHEMA_VERSION });
     });
 
     it('preserves prior artifacts when final transformation fails', async () => {
