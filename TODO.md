@@ -31,8 +31,6 @@ Last full audit: 2026-12-29.
 
 - [ ] [Make the detail panel a modal dialog (#56)](https://github.com/neuraaak/Better-Civ/issues/56).
       Keyboard focus escapes behind the overlay.
-- [ ] [Remember the chosen language and detect the browser language (#59)](https://github.com/neuraaak/Better-Civ/issues/59).
-      The site always starts in French, even after a choice.
 - [ ] [Replace role=button on the civilization cards (#57)](https://github.com/neuraaak/Better-Civ/issues/57).
       Headings, tier and categories are hidden from screen readers.
 - [ ] [Fix the remaining WCAG AA defects (#58)](https://github.com/neuraaak/Better-Civ/issues/58).

@@ -26,3 +26,16 @@ export function isLang(value: string): value is Lang {
 export function htmlLang(lang: Lang): string {
     return LANGUAGES.find(language => language.code === lang)?.htmlLang ?? lang;
 }
+
+/**
+ * First language of `preferred` (BCP 47 tags, best first) that the selector offers.
+ * The region is ignored: `en-US` picks `en`.
+ */
+export function matchLang(preferred: readonly string[]): Lang | undefined {
+    for (const tag of preferred) {
+        const primary = tag.toLowerCase().split('-')[0];
+        const match = LANGUAGES.find(language => language.htmlLang === primary);
+        if (match) return match.code;
+    }
+    return undefined;
+}
