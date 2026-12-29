@@ -7,7 +7,8 @@ Last full audit: 2026-12-29.
 
 - [ ] [Validate and enforce the Content Security Policy (#33)](https://github.com/neuraaak/Better-Civ/issues/33).
       Stop inlining fonts as `data:` URLs first: the current policy blocks them.
-      Then replace `Content-Security-Policy-Report-Only` with `Content-Security-Policy`.
+      Then replace `Content-Security-Policy-Report-Only` with `Content-Security-Policy`
+      and add `Strict-Transport-Security`, absent in production.
 - [ ] [Harden the branch protection of main (#54)](https://github.com/neuraaak/Better-Civ/issues/54).
       Disable force pushes; back the code-owner rule with a file or drop it.
 - [ ] [Enable Dependabot alerts, security updates and code scanning (#55)](https://github.com/neuraaak/Better-Civ/issues/55).
@@ -37,7 +38,7 @@ Last full audit: 2026-12-29.
 - [ ] [Fix the remaining WCAG AA defects (#58)](https://github.com/neuraaak/Better-Civ/issues/58).
       Target size, contrast, progress bar name, tabs.
 - [ ] [Add the page metadata (#65)](https://github.com/neuraaak/Better-Civ/issues/65).
-      Description, social preview, `robots.txt`, distinct titles.
+      Description, social preview, distinct titles.
 
 ## Release, tests and performance
 
@@ -45,8 +46,6 @@ Last full audit: 2026-12-29.
       Production runs nine commits past the v2.6.0 tag shown in the footer.
 - [ ] [Add a browser smoke test of the production server to CI (#63)](https://github.com/neuraaak/Better-Civ/issues/63).
       Real server and build, CSP violations and axe-core included.
-- [ ] [Send a cache policy for the static files outside /assets/ (#64)](https://github.com/neuraaak/Better-Civ/issues/64).
-      No `Cache-Control` nor validator today.
 
 ## Standards and maintainability
 
