@@ -203,6 +203,7 @@
         :style="{ '--panel-frame': tierBadge(selectedCiv?.tier_id, store.lang).frame }"
         :aria-label="ui.details"
         @click.self="closeOverlay"
+        @keydown.esc.stop="closeOverlay"
         @close="closeOverlay"
     >
         <MasterCardComponent
@@ -363,13 +364,11 @@
         store.closeDetail();
     }
     function onKeydown(event: KeyboardEvent) {
-        if (event.key === 'Escape') {
-            // The detail panel covers the filters: it closes first
-            if (detailOpen.value) closeOverlay();
-            else if (filtersOpen.value) closeFilters();
+        if (!detailOpen.value) {
+            if (event.key === 'Escape' && filtersOpen.value) closeFilters();
             return;
         }
-        if (!detailOpen.value) return;
+        // Escape belongs to the dialog, which covers the filters
         if (event.key === 'ArrowRight') navigateBy(1);
         else if (event.key === 'ArrowLeft') navigateBy(-1);
     }

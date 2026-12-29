@@ -12,9 +12,10 @@ describe('CivTierComponent', () => {
         const wrapper = mount(CivTierComponent, { props: { tier_id: 0 } });
 
         expect(wrapper.find('.tier-badge.tier-s').exists()).toBe(true);
-        expect(wrapper.find('.tier-badge').text()).toBe('S');
-        expect(wrapper.find('.tier-badge').attributes('role')).toBe('img');
-        expect(wrapper.find('.tier-badge').attributes('aria-label')).toBe('Tier S · Légende');
+        expect(wrapper.find('.tier-letter').text()).toBe('S');
+        // Screen readers get the whole label instead of the letter
+        expect(wrapper.find('.tier-letter').attributes('aria-hidden')).toBe('true');
+        expect(wrapper.find('.sr-only').text()).toBe('Tier S · Légende');
         // Two symmetric arcs of sixteen leaves, rotating greek-key band
         expect(wrapper.findAll('.tier-laurel ellipse')).toHaveLength(32);
         expect(wrapper.find('.tier-ornament').classes()).toContain('key');
@@ -50,7 +51,7 @@ describe('CivTierComponent', () => {
         const wrapper = mount(CivTierComponent, { props: { tier_id: tierId } });
 
         expect(wrapper.find(`.tier-badge.tier-${tierClass}`).exists()).toBe(true);
-        expect(wrapper.find('.tier-badge').text()).toBe(letter);
+        expect(wrapper.find('.tier-letter').text()).toBe(letter);
     });
 
     it('labels the badge with its tier and rank', () => {

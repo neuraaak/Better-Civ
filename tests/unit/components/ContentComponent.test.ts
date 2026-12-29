@@ -187,7 +187,7 @@ describe('ContentComponent', () => {
             useAppStore().openDetail(1);
             await wrapper.vm.$nextTick();
 
-            window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+            await wrapper.find('.detail-panel').trigger('keydown', { key: 'Escape' });
             await wrapper.vm.$nextTick();
 
             expect(useAppStore().detailOpen).toBe(false);
@@ -274,7 +274,7 @@ describe('ContentComponent', () => {
             expect(pills().map(pill => pill.text())).toEqual([
                 'InclureMilitaire',
                 'ExclureScience',
-                'TierBRoyaume', // kind, badge letter, rank
+                'TierTier B · RoyaumeBRoyaume', // kind, badge (hidden label, letter), rank
             ]);
             expect(pills()[2].findComponent({ name: 'CivTierComponent' }).props('size')).toBe(18);
             expect(pills()[0].find('.pill-remove').attributes('aria-label')).toBe(
@@ -421,7 +421,7 @@ describe('ContentComponent', () => {
             const wrapper = mountContent();
             await openCiv(wrapper, 1);
 
-            window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+            await wrapper.find('.detail-panel').trigger('keydown', { key: 'Escape' });
             await wrapper.vm.$nextTick();
             expect(isOpen(wrapper)).toBe(false);
 
@@ -455,7 +455,7 @@ describe('ContentComponent', () => {
             await flushPromises();
             expect(document.activeElement?.classList.contains('panel-close')).toBe(true);
 
-            window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+            await wrapper.find('.detail-panel').trigger('keydown', { key: 'Escape' });
             await flushPromises();
             expect(document.activeElement).toBe(card.element);
         });
