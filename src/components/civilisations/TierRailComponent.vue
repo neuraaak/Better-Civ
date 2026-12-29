@@ -89,9 +89,7 @@
             return Math.abs(clientY - (top + height / 2));
         };
         const buttons = [...rail.value!.querySelectorAll('button')];
-        const closest = buttons.reduce((best, button) =>
-            distance(button) < distance(best) ? button : best
-        );
+        const [closest] = buttons.sort((a, b) => distance(a) - distance(b));
         const tierId = Number(closest.dataset.tier) as TierId;
         if (scrubbing.value && tierId === current.value) return;
         scrubbing.value = true;

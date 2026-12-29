@@ -5,6 +5,7 @@
         :style="{ '--tier-frame': badge.frame }"
         :aria-label="displayName"
         @click.self="$emit('close')"
+        @keydown.esc.stop="$emit('close')"
         @close="$emit('close')"
     >
         <div v-if="civ" class="preview-body">

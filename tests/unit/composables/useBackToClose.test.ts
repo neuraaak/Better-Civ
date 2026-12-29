@@ -23,7 +23,7 @@ describe('useBackToClose', () => {
         const entries = window.history.length;
         open.value = true;
         await nextTick();
-        expect(window.history.length).toBe(entries + 1);
+        expect(window.history).toHaveLength(entries + 1);
         expect(window.history.state).toEqual({ position: 4 });
 
         pressBack();

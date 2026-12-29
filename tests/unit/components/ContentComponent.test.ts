@@ -594,7 +594,7 @@ describe('ContentComponent', () => {
             const entries = window.history.length;
             useAppStore().openDetail(1);
             await wrapper.vm.$nextTick();
-            expect(window.history.length).toBe(entries + 1);
+            expect(window.history).toHaveLength(entries + 1);
 
             window.dispatchEvent(new PopStateEvent('popstate'));
             await wrapper.vm.$nextTick();
