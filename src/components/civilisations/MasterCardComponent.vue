@@ -40,7 +40,7 @@
                     class="hero-medallion"
                 />
                 <p class="hero-rank">{{ ui.tier }} {{ badge.letter }} · {{ badge.rank }}</p>
-                <h1 class="hero-name">{{ displayName }}</h1>
+                <h2 class="hero-name">{{ displayName }}</h2>
                 <div class="hero-rules" aria-hidden="true"><i></i><i></i><i></i></div>
                 <div v-if="civ.tags_id?.length" class="panel-tags">
                     <CivTagComponent
@@ -63,9 +63,9 @@
                 </section>
 
                 <section v-if="leader?.name" class="panel-section">
-                    <h2 class="section-heading">
+                    <h3 class="section-heading">
                         <PhIcon name="crown-simple" /><span>{{ ui.leader }}</span>
-                    </h2>
+                    </h3>
                     <div class="leader-block">
                         <div class="leader-portrait">
                             <img v-if="leader.icon" :src="leader.icon" alt="" />
@@ -83,9 +83,9 @@
                 </section>
 
                 <section v-if="items.length" class="panel-section">
-                    <h2 class="section-heading">
+                    <h3 class="section-heading">
                         <PhIcon name="seal-check" /><span>{{ ui.uniqueElements }}</span>
-                    </h2>
+                    </h3>
                     <div class="item-tabs" role="tablist">
                         <button
                             v-for="tab in tabs"
@@ -170,9 +170,9 @@
                 </section>
 
                 <section v-if="history" class="panel-section">
-                    <h2 class="section-heading">
+                    <h3 class="section-heading">
                         <PhIcon name="book-open-text" /><span>{{ ui.history }}</span>
-                    </h2>
+                    </h3>
                     <blockquote class="civilization-description">
                         <span class="quote-mark open" aria-hidden="true">&ldquo;</span>
                         <p>{{ history }}</p>

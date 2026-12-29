@@ -193,16 +193,17 @@
         </section>
     </main>
 
-    <div class="content-overlay" :class="{ hidden: !detailOpen }" @click="closeOverlay"></div>
-    <aside
+    <!-- Modal: the browser keeps the focus inside and the page behind inert. Only a click
+         on the backdrop targets the dialog itself, its content fills it. `close` also
+         reports the closings the browser starts, such as the Android back gesture. -->
+    <dialog
         id="master-card"
         ref="detailPanel"
         class="detail-panel"
-        :class="{ open: detailOpen }"
         :style="{ '--panel-frame': tierBadge(selectedCiv?.tier_id, store.lang).frame }"
-        :aria-hidden="!detailOpen"
-        :inert="!detailOpen"
         :aria-label="ui.details"
+        @click.self="closeOverlay"
+        @close="closeOverlay"
     >
         <MasterCardComponent
             v-if="selectedCiv"
@@ -215,13 +216,13 @@
             @previous="navigateBy(-1)"
             @next="navigateBy(1)"
         />
-    </aside>
+    </dialog>
 </template>
 
 <script setup lang="ts">
     import { useMediaQuery, useScrollLock } from '@vueuse/core';
     import { storeToRefs } from 'pinia';
-    import { computed, nextTick, onMounted, onUnmounted, ref, watch, watchEffect } from 'vue';
+    import { computed, onMounted, onUnmounted, ref, watch, watchEffect } from 'vue';
     import { useCardNavigation } from '../../composables/useCardNavigation';
     import { useCivFilters } from '../../composables/useCivFilters';
     import { useHideOnScroll } from '../../composables/useHideOnScroll';
@@ -307,20 +308,20 @@
         () => new Map(TIER_IDS.map(tierId => [tierId, tierBadge(tierId, store.lang)]))
     );
 
-    // Focus moves into the panel when it opens and back to the card that opened it
-    const detailPanel = ref<HTMLElement | null>(null);
-    let focusOrigin: HTMLElement | null = null;
-    watch(detailOpen, async open => {
-        if (open) {
-            focusOrigin =
-                document.activeElement instanceof HTMLElement ? document.activeElement : null;
-            await nextTick();
-            detailPanel.value?.querySelector<HTMLElement>('.panel-close')?.focus();
-        } else if (focusOrigin?.isConnected) {
-            focusOrigin.focus();
-            focusOrigin = null;
+    // Focus moves to the close button when the panel opens; closing the dialog hands it
+    // back to the card that opened it
+    const detailPanel = ref<HTMLDialogElement | null>(null);
+    function syncDetailPanel() {
+        const panel = detailPanel.value;
+        if (!panel || panel.open === detailOpen.value) return;
+        if (detailOpen.value) {
+            panel.showModal();
+            panel.querySelector<HTMLElement>('.panel-close')?.focus();
+        } else {
+            panel.close();
         }
-    });
+    }
+    watch(detailOpen, syncDetailPanel, { flush: 'post' });
 
     // The filter panel closes on Escape, on a click beside it and from its own button
     const filtersOpen = ref(false);
@@ -345,7 +346,11 @@
         scrollLocked.value = detailOpen.value || (filtersOpen.value && isMobile.value);
     });
 
-    onMounted(() => window.addEventListener('keydown', onKeydown));
+    onMounted(() => {
+        window.addEventListener('keydown', onKeydown);
+        // Coming back to the page with a civilization still open in the store
+        syncDetailPanel();
+    });
     onUnmounted(() => window.removeEventListener('keydown', onKeydown));
 
     function tierLabel(tierId: TierId): string {
@@ -358,15 +363,13 @@
         store.closeDetail();
     }
     function onKeydown(event: KeyboardEvent) {
-        if (event.key === 'Escape' && filtersOpen.value) {
-            closeFilters();
+        if (event.key === 'Escape') {
+            // The detail panel covers the filters: it closes first
+            if (detailOpen.value) closeOverlay();
+            else if (filtersOpen.value) closeFilters();
             return;
         }
         if (!detailOpen.value) return;
-        if (event.key === 'Escape') {
-            closeOverlay();
-            return;
-        }
         if (event.key === 'ArrowRight') navigateBy(1);
         else if (event.key === 'ArrowLeft') navigateBy(-1);
     }
@@ -739,28 +742,16 @@
     }
 
     /* — detail panel — */
-    .content-overlay {
-        position: fixed;
-        inset: 0;
-        z-index: 20;
-        background: color-mix(in srgb, var(--color-neutral-900) 55%, transparent);
-        -webkit-backdrop-filter: blur(2px);
-        backdrop-filter: blur(2px);
-        opacity: 1;
-        transition: opacity 0.25s ease;
-    }
-    .content-overlay.hidden {
-        pointer-events: none;
-        opacity: 0;
-    }
     .detail-panel {
         position: fixed;
         top: 12px;
         right: 12px;
         bottom: 12px;
-        z-index: 21;
+        left: auto;
         width: 660px;
+        height: auto;
         max-width: calc(100vw - 24px);
+        max-height: none;
         overflow: hidden;
         border-radius: var(--radius-lg);
         background: linear-gradient(
@@ -772,11 +763,37 @@
             var(--shadow-lg),
             0 0 0 1px var(--panel-frame),
             0 0 70px color-mix(in srgb, var(--color-accent) 14%, transparent);
-        transform: translateX(calc(100% + 24px));
-        transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+        transform: translateX(var(--panel-offscreen));
+        /* `display` and `overlay` keep the closed dialog on top until it has slid out */
+        transition:
+            transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+            display 0.32s allow-discrete,
+            overlay 0.32s allow-discrete;
+        --panel-offscreen: calc(100% + 24px);
     }
-    .detail-panel.open {
+    .detail-panel[open] {
         transform: translateX(0);
+    }
+    .detail-panel::backdrop {
+        background: color-mix(in srgb, var(--color-neutral-900) 55%, transparent);
+        -webkit-backdrop-filter: blur(2px);
+        backdrop-filter: blur(2px);
+        opacity: 0;
+        transition:
+            opacity 0.25s ease,
+            display 0.25s allow-discrete,
+            overlay 0.25s allow-discrete;
+    }
+    .detail-panel[open]::backdrop {
+        opacity: 1;
+    }
+    @starting-style {
+        .detail-panel[open] {
+            transform: translateX(var(--panel-offscreen));
+        }
+        .detail-panel[open]::backdrop {
+            opacity: 0;
+        }
     }
 
     @media (max-width: 800px) {
@@ -848,7 +865,7 @@
             width: 100%;
             max-width: none;
             border-radius: 0;
-            transform: translateX(100%);
+            --panel-offscreen: 100%;
         }
     }
 </style>

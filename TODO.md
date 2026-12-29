@@ -29,8 +29,6 @@ Last full audit: 2026-12-29.
 
 ## Accessibility and user experience
 
-- [ ] [Make the detail panel a modal dialog (#56)](https://github.com/neuraaak/Better-Civ/issues/56).
-      Keyboard focus escapes behind the overlay.
 - [ ] [Replace role=button on the civilization cards (#57)](https://github.com/neuraaak/Better-Civ/issues/57).
       Headings, tier and categories are hidden from screen readers.
 - [ ] [Fix the remaining WCAG AA defects (#58)](https://github.com/neuraaak/Better-Civ/issues/58).
