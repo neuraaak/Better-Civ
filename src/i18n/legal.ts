@@ -64,7 +64,7 @@ const fr: LegalText = {
             paragraphs: [
                 "Le site n'a ni compte, ni cookie, ni script de mesure d'audience. Votre navigateur garde seulement la langue choisie et le fait que l'aide tactile a été vue ; ces informations ne nous sont pas envoyées.",
                 "Pour afficher les pages et protéger le site, Cloudflare et le serveur traitent l'adresse IP et les données techniques de chaque requête : page demandée, page d'origine, navigateur et appareil. Cloudflare peut les traiter hors de l'Union européenne.",
-                'Le serveur en tire des statistiques de fréquentation, avec les adresses IP et leur localisation approximative (pays, ville). Le détail par heure est gardé 30 jours, le détail par jour 395 jours.',
+                "L'éditeur ne tient aucune statistique de fréquentation et ne conserve pas de données sur les visiteurs. Des journaux techniques du serveur peuvent contenir l'adresse IP, le temps de leur rotation automatique.",
                 "Ce traitement repose sur l'intérêt légitime de l'éditeur à faire fonctionner et à sécuriser le site. Les données ne sont ni vendues ni utilisées pour de la publicité.",
                 "Vous pouvez demander l'accès à vos données, leur effacement ou la limitation de leur traitement, ou vous y opposer. Les messages sur GitHub sont publics : n'y écrivez pas votre adresse IP, demandez d'abord un contact privé. Vous pouvez aussi adresser une réclamation à la CNIL.",
             ],
@@ -111,7 +111,7 @@ const en: LegalText = {
             paragraphs: [
                 'The site has no account, no cookie and no analytics script. Your browser only keeps the language you chose and the fact that you have seen the touch hint; neither is sent to us.',
                 'To display the pages and protect the site, Cloudflare and the server process the IP address and the technical data of each request: requested page, referring page, browser and device. Cloudflare may process them outside the European Union.',
-                'The server turns them into visit statistics, with the IP addresses and their approximate location (country, city). Hourly figures are kept for 30 days, daily figures for 395 days.',
+                'The publisher keeps no visit statistics and no data about visitors. Technical logs of the server may contain the IP address until they are rotated automatically.',
                 'This processing relies on the legitimate interest of the publisher in running and securing the site. The data is neither sold nor used for advertising.',
                 'You can ask for access to your data, its erasure or the restriction of its processing, or object to it. Messages on GitHub are public: do not write your IP address there, ask for a private contact first. You can also lodge a complaint with the CNIL, the French data protection authority.',
             ],
