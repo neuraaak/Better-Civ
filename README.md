@@ -119,6 +119,16 @@ To publish a new database, upload it and its manifest to R2, then redeploy or re
 
 Each preview deployment gets its own volume, empty at first: it downloads the database once.
 
+## Data and image sources
+
+Better-Civ is a non-commercial fan project, not affiliated with Firaxis or 2K. The names, texts and images of Civilization belong to them.
+
+- **[civvapi](https://github.com/Eyefyre/civvapi)** (Eyefyre): the data and the icons of Civilization V. The repository publishes no licence (checked on 2026-12-29, at commit `09997cb`), so nothing grants a right to reuse its own work. Its data and icons are extracted from the game.
+- **[Civilization Wiki](https://civilization.fandom.com/wiki/Civilization_V)**: the two icons listed in [`.scripts/db/civ5/assets/README.md`](.scripts/db/civ5/assets/README.md).
+- **2K** [does not generally object](https://support.2k.com/hc/articles/201335153) to non-commercial fan use of its material, and may ask for its removal.
+
+`pnpm build` writes `dist/THIRD-PARTY-NOTICES.txt`, with the licence of every library, font and icon set that the site redistributes (`config/thirdPartyNotices.js`). The build fails when one of them ships no licence file.
+
 ## License
 
-This project is released under the MIT License.
+The code is released under the [MIT License](LICENSE), which does not cover the game data and images above.

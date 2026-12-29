@@ -1,0 +1,33 @@
+name: Ranking or data error
+description: A civilization has the wrong tier, text, value or image
+labels: [bug]
+body:
+  - type: input
+    id: civilization
+    attributes:
+      label: Civilization
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong?
+      options:
+        - Tier or category
+        - Name, text or translation
+        - Value (cost, yield, movement…)
+        - Image
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Current content and correction
+      description: Give the site language if the error is in a text.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source or reasoning
+      description: The in-game Civilopedia, a wiki page, or your arguments for another tier.

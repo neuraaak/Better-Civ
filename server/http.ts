@@ -17,6 +17,7 @@ export const CLIENT_ROUTES: readonly string[] = [
     '/civilization-5',
     '/civilization-6',
     '/civilization-7',
+    '/mentions-legales',
     '/403',
 ];
 

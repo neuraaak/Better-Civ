@@ -16,17 +16,6 @@ Last full audit: 2026-12-29.
 - [ ] [Dependabot queue: group the updates (#39)](https://github.com/neuraaak/Better-Civ/issues/39).
       Critical advisories are fixed; `groups` and a higher PR limit remain.
 
-## Compliance and governance
-
-- [ ] [Ship the third-party licence notices and credit the sources (#60)](https://github.com/neuraaak/Better-Civ/issues/60).
-      OFL fonts, MIT libraries and Phosphor icons; check the civvapi licence.
-- [ ] [Add a LICENSE file (#42)](https://github.com/neuraaak/Better-Civ/issues/42).
-      MIT is declared in `package.json` and the README, but no license file exists.
-- [ ] [Add a legal notice and a short privacy statement (#61)](https://github.com/neuraaak/Better-Civ/issues/61).
-      Confirm the obligations on Legifrance first.
-- [ ] [Add the missing community files (#69)](https://github.com/neuraaak/Better-Civ/issues/69).
-      Pull request and issue templates, code of conduct.
-
 ## Accessibility and user experience
 
 - [ ] [Add the page metadata (#65)](https://github.com/neuraaak/Better-Civ/issues/65).

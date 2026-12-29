@@ -48,12 +48,15 @@ Add a regression test for a bug fix and keep the coverage thresholds of
 
 Use English and [Conventional Commits](https://www.conventionalcommits.org/)
 for commit messages. Push your branch and open a pull request against `main`.
-Include the following so reviewers can reproduce your results.
+The pull request template asks for the following, so that reviewers can
+reproduce your results.
 
 - The problem, the proposed change and any related issue.
 - Steps to verify the behavior, including the expected result, and a
   screenshot for a visual change.
 - Checks you ran, their results and any checks you skipped with the reason.
+
+Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 Follow [SECURITY.md](SECURITY.md) for private vulnerability reports. Remove
 credentials and personal data from logs and screenshots before sharing them.
