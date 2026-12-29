@@ -68,8 +68,11 @@ const FIXTURE_SQL = `
 export function createFixtureDatabase(path: string): void {
     const database = new DatabaseSync(path);
     try {
+        // One transaction, for the same reason as in `.scripts/db/civ5/database.ts`.
+        database.exec('BEGIN');
         database.exec(readFileSync(resolve('.scripts/db/civ5/schema.sql'), 'utf8'));
         database.exec(FIXTURE_SQL);
+        database.exec('COMMIT');
     } finally {
         database.close();
     }

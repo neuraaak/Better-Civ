@@ -21,22 +21,43 @@ dispatches start a run. `00-install-deps` is `workflow_call` only.
 
 - **pnpm**: version read from `packageManager` in `package.json` by
   `pnpm/action-setup` (no `version:` input — passing both fails the action).
-- **Node**: version read from `.nvmrc` by `actions/setup-node`.
+- **Node**: version read from `.nvmrc` by `actions/setup-node`, except in the
+  test matrix. `quality` fails when `.nvmrc`, `.node-version` and `engines.node`
+  do not match.
 - **Install**: always `pnpm install --frozen-lockfile`. The store cache is keyed
   on `pnpm-lock.yaml`.
 
 ## `01-ci` jobs
 
-| Job          | Command                                         | Gates    |
-| ------------ | ----------------------------------------------- | -------- |
-| `quality`    | `pnpm format:check`, `pnpm lint`                | yes      |
-| `type-check` | `pnpm type-check` (`vue-tsc`, src + tests)      | yes      |
-| `security`   | `pnpm audit --audit-level high --prod`          | own lane |
-| `test`       | `pnpm test:coverage` (thresholds in vitest cfg) | yes      |
-| `build`      | `pnpm build` (Vite → `dist/` artifact)          | yes      |
+| Job                | Command                                              | Gates    |
+| ------------------ | ---------------------------------------------------- | -------- |
+| `quality`          | Node.js pins, `pnpm format:check`, `pnpm lint`       | yes      |
+| `type-check`       | `pnpm type-check` (`vue-tsc`, src + tests)           | yes      |
+| `security`         | `pnpm audit --audit-level high --prod`               | own lane |
+| `test-matrix`      | `pnpm test:coverage` (thresholds in vitest cfg)      | yes      |
+| `test-informative` | `pnpm test:coverage` on the next Node.js major       | no       |
+| `test`             | result of `test-matrix`, as the single check `Tests` | yes      |
+| `build`            | `pnpm build` (Vite → `dist/` artifact)               | yes      |
 
 Together they are `pnpm check` plus the dependency audit and the coverage gate.
 `security` reads an external advisory feed, so it never gates the other jobs.
+
+## Test matrix
+
+| Node.js    | Ubuntu      | Windows  |
+| ---------- | ----------- | -------- |
+| 24 (LTS)   | blocking    | blocking |
+| 26 (LTS)   | blocking    | blocking |
+| 27 (alpha) | informative | —        |
+
+- Both groups start once `quality` and `type-check` pass.
+- `Tests` does not wait for the informative job, which is skipped on `main`.
+- No macOS: GitHub has few of these runners, and jobs can queue for long.
+- Production runs Node 26 only. `engines.node` stays on `26.x` because Railpack
+  reads it to choose the production version, so the matrix installs with
+  `--config.engine-strict=false`.
+- The branch protection of `main` requires `Tests`, not the matrix jobs: the
+  matrix can change without touching the protection.
 
 ## Release modes
 
