@@ -16,5 +16,5 @@
 
 - [ ] `pnpm check` passes
 - [ ] A bug fix comes with a regression test
-- [ ] New strings exist in every language of `src/i18n/messages.ts`
+- [ ] New strings exist in every language file of `src/i18n/locales/`
 - [ ] No credentials or personal data in the logs and screenshots
