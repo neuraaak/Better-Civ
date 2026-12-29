@@ -37,7 +37,9 @@ Add a regression test for a bug fix and keep the coverage thresholds of
   TypeScript syntax that Node can strip (no `enum`, no parameter properties)
   and import local files with their `.ts` extension. Run `pnpm dev:server`
   next to `pnpm dev` to work on the API.
-- **Text**: add every new string to each language in `src/i18n/messages.ts`.
+- **Text**: declare every new string in `src/i18n/messages.ts`, then add it to
+  each language file of `src/i18n/locales/`: the type check fails when one is
+  missing.
 - **Data pipeline**: when you change `.scripts/`, run `pnpm type-check:scripts`.
   `pnpm db:build:civ5` downloads the public civvapi data and writes generated
   files that Git ignores: never commit them.
