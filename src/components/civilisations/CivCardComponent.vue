@@ -1,16 +1,5 @@
 <template>
-    <article
-        class="civ-card"
-        :class="[`${variant}-card`, { selected }]"
-        role="button"
-        tabindex="0"
-        :style="tierPalette"
-        :aria-label="t.ui.openDetails.replace('{name}', displayName)"
-        :aria-pressed="selected"
-        @click="openDetails"
-        @keydown.enter.prevent="openDetails"
-        @keydown.space.prevent="openDetails"
-    >
+    <article class="civ-card" :class="[`${variant}-card`, { selected }]" :style="tierPalette">
         <template v-if="variant === 'portrait'">
             <img class="card-visual" alt="" :src="imagePath" loading="lazy" decoding="async" />
             <div class="card-hatch"></div>
@@ -32,7 +21,16 @@
             <p class="card-rank">{{ badge.rank }}</p>
 
             <div class="card-footer">
-                <h2>{{ displayName }}</h2>
+                <h2>
+                    <button
+                        type="button"
+                        class="card-open"
+                        aria-haspopup="dialog"
+                        @click="openDetails"
+                    >
+                        {{ displayName }}
+                    </button>
+                </h2>
                 <p v-if="leader" class="card-leader">{{ leader }}</p>
                 <div class="card-rules" aria-hidden="true"><i></i><i></i><i></i></div>
                 <div v-if="tags_id?.length" class="card-tags">
@@ -48,7 +46,16 @@
             </div>
             <div class="classic-body">
                 <div class="classic-title">
-                    <h2>{{ displayName }}</h2>
+                    <h2>
+                        <button
+                            type="button"
+                            class="card-open"
+                            aria-haspopup="dialog"
+                            @click="openDetails"
+                        >
+                            {{ displayName }}
+                        </button>
+                    </h2>
                     <CivTierComponent :tier_id="tier_id" :size="32" />
                 </div>
                 <div v-if="tags_id?.length" class="card-tags">
@@ -69,7 +76,6 @@
     import { computed } from 'vue';
     import type { CardStyle } from '../../data/displayOptions';
     import type { TagId, TierId } from '../../data/taxonomy';
-    import { useMessages } from '../../i18n/useMessages';
     import { useAppStore } from '../../stores/app';
     import { cleanName } from '../../utils/civName';
     import CivMedallionComponent from './subcomponents/CivMedallionComponent.vue';
@@ -102,7 +108,6 @@
     );
 
     const store = useAppStore();
-    const t = useMessages();
     const displayName = computed(() => cleanName(props.name));
     const leader = computed(() => cleanName(props.leader_name));
     // Below 640px the card is a row (see the stylesheet): the badge shrinks with it
@@ -133,6 +138,10 @@
         transition:
             transform 0.2s ease,
             box-shadow 0.2s ease;
+    }
+    .civ-card:has(.card-open:focus-visible) {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
     }
     .civ-card.selected {
         box-shadow:
@@ -197,6 +206,24 @@
         color: var(--color-text);
         font-weight: 500;
     }
+    .card-open {
+        padding: 0;
+        border: 0;
+        outline: none;
+        color: inherit;
+        background: none;
+        font: inherit;
+        letter-spacing: inherit;
+        text-align: inherit;
+        cursor: pointer;
+    }
+    /* Stretched over the card, its nearest positioned ancestor: the whole card is clickable */
+    .card-open::after {
+        content: '';
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+    }
     .card-tags {
         display: flex;
         flex-wrap: wrap;
@@ -205,6 +232,9 @@
 
     /* — portrait — */
     .portrait-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
         aspect-ratio: 3 / 4;
         background: linear-gradient(165deg, var(--color-surface), var(--color-bg) 90%);
     }
@@ -293,12 +323,12 @@
         text-align: center;
         text-transform: uppercase;
     }
+    /* Not positioned, or the button of the name would only stretch over the footer;
+       as a flex item, its z-index still paints it above the visual layers */
     .card-footer {
-        position: absolute;
-        right: 22px;
-        bottom: 20px;
-        left: 22px;
+        z-index: 1;
         display: flex;
+        margin: 0 22px 20px;
         flex-direction: column;
         align-items: center;
         gap: 9px;
@@ -393,8 +423,9 @@
     /* — phone: the portrait card becomes a compact row — */
     @media (max-width: 640px) {
         .portrait-card {
-            display: flex;
+            flex-direction: row;
             align-items: center;
+            justify-content: flex-start;
             gap: 14px;
             min-height: 84px;
             padding: 12px 14px;
@@ -444,10 +475,9 @@
             transform: none;
         }
         .portrait-card .card-footer {
-            position: relative;
-            inset: auto;
             flex: 1;
             min-width: 0;
+            margin: 0;
             align-items: flex-start;
             gap: 6px;
             text-align: left;

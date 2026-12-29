@@ -13,6 +13,8 @@ describe('CivTierComponent', () => {
 
         expect(wrapper.find('.tier-badge.tier-s').exists()).toBe(true);
         expect(wrapper.find('.tier-badge').text()).toBe('S');
+        expect(wrapper.find('.tier-badge').attributes('role')).toBe('img');
+        expect(wrapper.find('.tier-badge').attributes('aria-label')).toBe('Tier S · Légende');
         // Two symmetric arcs of sixteen leaves, rotating greek-key band
         expect(wrapper.findAll('.tier-laurel ellipse')).toHaveLength(32);
         expect(wrapper.find('.tier-ornament').classes()).toContain('key');

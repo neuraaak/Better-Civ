@@ -448,7 +448,7 @@ describe('ContentComponent', () => {
 
         it('focuses the close button on open and gives focus back to the card on close', async () => {
             const wrapper = mountContent();
-            const card = wrapper.find<HTMLElement>('.portrait-card');
+            const card = wrapper.find<HTMLElement>('.card-open');
             card.element.focus();
 
             await card.trigger('click');

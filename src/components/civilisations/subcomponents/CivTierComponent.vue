@@ -3,6 +3,7 @@
         class="tier-badge"
         :class="`tier-${badge.key}`"
         :style="badgeStyle"
+        role="img"
         :aria-label="label"
         :title="label"
     >
