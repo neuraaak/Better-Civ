@@ -119,4 +119,39 @@ describe('createCiv5Repository', () => {
         // The unit has no English name: it is left out rather than shown untitled.
         expect(civilizations[0].unique_units).toEqual([]);
     });
+
+    it('orders by source id what the database stores in another order', () => {
+        const path = join(directory, 'shuffled.sqlite');
+        createFixtureDatabase(path);
+        const shuffled = new DatabaseSync(path);
+        try {
+            // Added last, with the lowest source ids: insertion order would keep the others
+            shuffled.exec(`
+                INSERT INTO entities (id, type, code, source_id) VALUES
+                    (60, 'techs', 'techs/agriculture', 499),
+                    (61, 'units', 'units/scout', 99),
+                    (62, 'terrains', 'terrains/desert', 399);
+                INSERT INTO techs (entity_id) VALUES (60);
+                INSERT INTO units (entity_id) VALUES (61);
+                INSERT INTO terrains (entity_id) VALUES (62);
+                INSERT INTO translations (entity_id, language, name) VALUES
+                    (60, 'fr', 'Agriculture'), (61, 'fr', 'Éclaireur'), (62, 'fr', 'Désert');
+                INSERT INTO tech_unlocks (tech_id, entity_id) VALUES (60, 10);
+                INSERT INTO civilization_unique_units (civilization_id, unit_id) VALUES (1, 61);
+                INSERT INTO improvement_buildable_terrains (improvement_id, terrain_id)
+                    VALUES (30, 62);`);
+            const [babylon, inca] = createCiv5Repository(shuffled, R2).civilizations('fr');
+            const names = babylon.unique_units?.map(unit =>
+                typeof unit === 'string' ? unit : unit.name
+            );
+
+            expect(names).toEqual(['Éclaireur', 'Archer babylonien']);
+            expect(babylon.unique_units?.[1]).toMatchObject({ tech: 'Agriculture' });
+            expect(inca.unique_improvements?.[0]).toMatchObject({
+                terrains: ['Désert', 'Colline'],
+            });
+        } finally {
+            shuffled.close();
+        }
+    });
 });

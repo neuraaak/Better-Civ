@@ -11,7 +11,10 @@ import { join } from 'node:path';
 
 // CONSTANTS
 // ##############
-/** Schema the queries of `civ5.ts` expect; the manifest must announce it. */
+/**
+ * Schema the queries of `civ5.ts` expect; the manifest must announce it. The importer
+ * in `.scripts/db/civ5/` publishes the same constant.
+ */
 export const SCHEMA_VERSION = 2;
 export const DATABASE_FILE = 'civilization-5.sqlite';
 export const MANIFEST_FILE = 'civilization-5.manifest.json';

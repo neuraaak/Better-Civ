@@ -48,10 +48,11 @@ const CIVILIZATIONS_SQL = `
     ORDER BY e.source_id`;
 
 // A unit, a building and an improvement all unlock through `tech_unlocks`; an
-// entity that several technologies unlock keeps the first one.
+// entity that several technologies unlock keeps the first one in source order.
 const TECH_SQL = `(SELECT tt.name FROM tech_unlocks tu
+        JOIN entities te ON te.id = tu.tech_id
         JOIN translations tt ON tt.entity_id = tu.tech_id AND tt.language = $lang
-        WHERE tu.entity_id = %s LIMIT 1) AS tech`;
+        WHERE tu.entity_id = %s ORDER BY te.source_id, te.id LIMIT 1) AS tech`;
 
 const UNIQUE_UNITS_SQL = `
     SELECT u.civilization_id AS civilization_id, t.name AS name, e.code AS code,
@@ -62,7 +63,8 @@ const UNIQUE_UNITS_SQL = `
            ${TECH_SQL.replace('%s', 'u.unit_id')}
     FROM civilization_unique_units u
     JOIN entities e ON e.id = u.unit_id
-    JOIN translations t ON t.entity_id = u.unit_id AND t.language = $lang`;
+    JOIN translations t ON t.entity_id = u.unit_id AND t.language = $lang
+    ORDER BY e.source_id, e.id`;
 
 const UNIQUE_BUILDINGS_SQL = `
     SELECT u.civilization_id AS civilization_id, t.name AS name, e.code AS code,
@@ -72,7 +74,8 @@ const UNIQUE_BUILDINGS_SQL = `
     FROM civilization_unique_buildings u
     JOIN buildings b ON b.entity_id = u.building_id
     JOIN entities e ON e.id = u.building_id
-    JOIN translations t ON t.entity_id = u.building_id AND t.language = $lang`;
+    JOIN translations t ON t.entity_id = u.building_id AND t.language = $lang
+    ORDER BY e.source_id, e.id`;
 
 const IMPROVEMENTS_SQL = `
     SELECT e.code AS code, t.name AS name, i.icon AS icon,
@@ -92,7 +95,9 @@ const IMPROVEMENT_TERRAINS_SQL = `
     SELECT e.code AS code, t.name AS name
     FROM improvement_buildable_terrains b
     JOIN entities e ON e.id = b.improvement_id
-    JOIN translations t ON t.entity_id = b.terrain_id AND t.language = $lang`;
+    JOIN entities te ON te.id = b.terrain_id
+    JOIN translations t ON t.entity_id = b.terrain_id AND t.language = $lang
+    ORDER BY te.type, te.source_id, te.id`;
 
 // TYPES
 // ##############

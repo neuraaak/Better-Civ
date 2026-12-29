@@ -6,6 +6,7 @@ import { fetchResourceList } from './lib/civvapi-client';
 import { deduplicateResources, normalizeResource } from './lib/normalize';
 import { readStagedResources, stageResources, validateStagingCoverage } from './lib/staging';
 import { transformStagedResources } from './lib/transform';
+import { SCHEMA_VERSION } from '../../../server/database';
 import { createFetchJson, type FetchJson } from '../shared/http-client';
 import { createManifest, replaceArtifactsAtomically } from './manifest';
 import type { ImportSummary, NormalizedResource } from './types';
@@ -54,7 +55,7 @@ export async function buildCiv5Database(options: BuildOptions): Promise<ImportSu
             } finally {
                 final.close();
             }
-            const manifest = await createManifest(stagedDatabase, 2, 'civvapi-v1');
+            const manifest = await createManifest(stagedDatabase, SCHEMA_VERSION, 'civvapi-v1');
             await writeFile(stagedManifest, `${JSON.stringify(manifest, null, 2)}\n`);
             await replaceArtifactsAtomically(
                 { database: stagedDatabase, manifest: stagedManifest },

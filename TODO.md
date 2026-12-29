@@ -44,8 +44,6 @@ Last full audit: 2026-12-29.
 - [ ] [Tooling coherence (#40)](https://github.com/neuraaak/Better-Civ/issues/40).
       typescript-eslint skew, unused Prettier plugins, `.scripts/` outside CI,
       no security lint.
-- [ ] [Make the Civ V queries deterministic and share the schema version (#68)](https://github.com/neuraaak/Better-Civ/issues/68).
-      `LIMIT 1` without `ORDER BY`; version `2` written in two places.
 - [ ] [Split the oversized components and clear the SonarCloud findings (#66)](https://github.com/neuraaak/Better-Civ/issues/66).
       Seven files over 500 lines, 22 open findings.
 - [ ] [Remove dead code and orphan configuration (#67)](https://github.com/neuraaak/Better-Civ/issues/67).
