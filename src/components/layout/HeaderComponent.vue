@@ -69,8 +69,7 @@
                         :title="game.available ? undefined : t.ui.comingSoon"
                         @click="menuOpen = false"
                     >
-                        <span class="game-numeral">{{ game.numeral }}</span
-                        >{{ game.name }}
+                        <span class="game-numeral">{{ game.numeral }}</span>{{ game.name }}
                         <span v-if="!game.available" class="game-wip">WIP</span>
                         <span class="game-underline" aria-hidden="true"></span>
                     </RouterLink>
