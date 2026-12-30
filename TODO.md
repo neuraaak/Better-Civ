@@ -13,8 +13,6 @@ Last full audit: 2026-12-29.
       Disable force pushes; back the code-owner rule with a file or drop it.
 - [ ] [Enable Dependabot alerts, security updates and code scanning (#55)](https://github.com/neuraaak/Better-Civ/issues/55).
       All three are off in the repository settings.
-- [ ] [Dependabot queue: group the updates (#39)](https://github.com/neuraaak/Better-Civ/issues/39).
-      Critical advisories are fixed; `groups` and a higher PR limit remain.
 
 ## Accessibility and user experience
 

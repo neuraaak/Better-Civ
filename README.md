@@ -115,7 +115,26 @@ To publish a new database, upload it and its manifest to R2, then redeploy or re
 | Port exposed and health check | `80`, path `/health`                                       |
 | Environment variables         | `PORT=80`, `DATA_DIR=/data` (also for preview deployments) |
 | Persistent storage            | volume mounted on `/data`                                  |
-| Watch paths                   | `!.github/**`, `!tests/**`, `!**/*.md`                     |
+| Watch paths                   | see below                                                  |
+
+The watch paths list what the build never reads, so that a change limited to these files deploys neither `main` nor a preview:
+
+```text
+!.github/**
+!.husky/**
+!.scripts/**
+!tests/**
+!**/*.md
+!LICENSE
+!.markdownlint.yaml
+!.prettierrc.json
+!.prettierignore
+!.sonarcloud.properties
+!cliff.toml
+!herald.config.json
+!config/eslint.config.js
+!config/vitest.config.js
+```
 
 Each preview deployment gets its own volume, empty at first: it downloads the database once.
 
