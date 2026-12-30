@@ -75,7 +75,7 @@
         "@eslint/js": "^10.0.1",
         "@tailwindcss/postcss": "^4.3.5",
         "@testing-library/dom": "^10.4.2",
-        "@testing-library/jest-dom": "^7.0.1",
+        "@testing-library/jest-dom": "^8.0.0",
         "@testing-library/vue": "^8.1.0",
         "@types/node": "^26.6.6",
         "@typescript-eslint/eslint-plugin": "^8.38.0",
