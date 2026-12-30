@@ -9,6 +9,16 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    open-pull-requests-limit: 10
+    # Every merged npm update rebuilds production, so minor and patch updates
+    # come together. A major keeps its own PR: it must not hold the others back.
+    groups:
+      dev-tooling:
+        dependency-type: development
+        update-types: [minor, patch]
+      runtime:
+        dependency-type: production
+        update-types: [minor, patch]
 
   - package-ecosystem: github-actions
     directory: /
