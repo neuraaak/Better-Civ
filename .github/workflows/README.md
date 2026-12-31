@@ -59,7 +59,9 @@ every pull request and release until it is fixed.
 | 27 (alpha) | informative | —        |
 
 - Both groups start once `quality` and `type-check` pass.
-- `CI result` does not wait for the informative job, which is skipped on `main`.
+- `build` starts once every blocking test passes, and is skipped otherwise.
+- `build` and `CI result` do not wait for the informative job, which is
+  skipped on `main`.
 - No macOS: GitHub has few of these runners, and jobs can queue for long.
 - Production runs Node 26 only. `engines.node` stays on `26.x` because Railpack
   reads it to choose the production version, so the matrix installs with
