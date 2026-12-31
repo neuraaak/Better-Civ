@@ -2,20 +2,23 @@
 
 Numbered reusable workflows, one responsibility each, numbered by dependency
 order. The number sorts them in the file tree and documents the cascade. The
-chain follows the shared `00`–`04` architecture; this repo uses the first three.
+chain follows the shared `00`–`04` architecture; this repo uses the first three,
+plus the weekly audit, which stays outside the chain.
 
 ```text
 00-install-deps  ← primes the pnpm store cache (keyed on pnpm-lock.yaml)
 01-ci            ← format, lint, type-check, audit, tests + coverage gate, build
 02-tag-sync      ← orchestrator: CI gate → immutable vX.Y.Z tag + GitHub release
+07-weekly-audit  ← Monday security scan of main, even without changes
 ```
 
 There is no `03-publish` (the app is private, nothing goes to a registry) and
 no `04-docs` (no docs site). Coolify deploys `main` through its GitHub App,
 outside this cascade.
 
-Only `02-tag-sync` (push to `main`), `01-ci` (pull requests) and manual
-dispatches start a run. `00-install-deps` is `workflow_call` only.
+Only `02-tag-sync` (push to `main`), `01-ci` (pull requests), `07-weekly-audit`
+(Monday, 05:17 UTC) and manual dispatches start a run. `00-install-deps` is
+`workflow_call` only.
 
 ## Toolchain
 
