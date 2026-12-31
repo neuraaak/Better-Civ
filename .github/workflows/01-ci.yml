@@ -77,7 +77,8 @@ jobs:
     name: Security scan
     # No install and no primer: `pnpm audit` reads the lockfile, not node_modules.
     # Separate from `quality` so an upstream advisory reddens its own job instead
-    # of the deterministic gate — and never gates the tests.
+    # of the deterministic gate. It never holds back the tests, but it is part of
+    # `CI result`, so it blocks merges and releases.
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -93,7 +94,7 @@ jobs:
       - run: pnpm audit --audit-level high --prod
 
   # Blocking matrix: both LTS lines of Node.js on Ubuntu and Windows.
-  test-matrix:
+  test:
     name: Tests (Node ${{ matrix.node }}, ${{ matrix.os }})
     needs: [quality, type-check]
     runs-on: ${{ matrix.os }}
@@ -130,8 +131,8 @@ jobs:
           path: coverage/
           retention-days: 7
 
-  # Informative only, so `Tests` does not wait for it: the next Node.js major is
-  # still an alpha. Skipped on main, where it has no say in the release.
+  # Informative only, so `CI result` does not wait for it: the next Node.js major
+  # is still an alpha. Skipped on main, where it has no say in the release.
   test-informative:
     name: Tests, not blocking (Node ${{ matrix.node }}, ${{ matrix.os }})
     needs: [quality, type-check]
@@ -150,23 +151,6 @@ jobs:
       run:
         shell: bash
     steps: *test-steps
-
-  # One stable name for the branch protection of main, whatever the matrix holds.
-  # always(): a skipped job would count as a passed required check.
-  test:
-    name: Tests
-    needs: [test-matrix]
-    if: always()
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions: {}
-    steps:
-      - name: Check the matrix result
-        env:
-          RESULT: ${{ needs.test-matrix.result }}
-        run: |
-          echo "Test matrix: $RESULT"
-          [ "$RESULT" = "success" ]
 
   # Always build: a PR whose Vite build breaks fails here, before Coolify ever
   # sees it. The artifact is for inspection only — Coolify builds its own.
@@ -191,3 +175,30 @@ jobs:
           name: dist
           path: dist/
           retention-days: 7
+
+  # Single required check for the branch protection of main: it gathers every
+  # blocking job, so the matrix can change without touching the GitHub settings.
+  # `test-informative` stays out of it. `always()` is needed: a skipped required
+  # check would count as passed.
+  result:
+    name: CI result
+    if: always()
+    needs: [quality, type-check, security, test, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require all blocking checks to succeed
+        env:
+          CHECK_RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+
+          results = json.loads(os.environ["CHECK_RESULTS"])
+          failed = [name for name, check in results.items() if check["result"] != "success"]
+          if failed:
+              raise SystemExit("Blocking checks did not succeed: " + ", ".join(failed))
+          print("All blocking checks passed")
+          PY
