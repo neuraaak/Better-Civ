@@ -186,14 +186,14 @@ importers:
   .:
     dependencies:
       '@fontsource-variable/inter':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource/cinzel':
         specifier: ^6.0.0
         version: 6.0.0
       '@fontsource/jetbrains-mono':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource/unifrakturmaguntia':
         specifier: ^6.0.0
         version: 6.0.0
@@ -562,14 +562,14 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@fontsource-variable/inter@6.0.0':
-    resolution: {integrity: sha512-sMmOXLk3u91uicB3uoUosbHxmCsVDkUmoLLWerjtW84E7GM7+l7UWnL88QpLGBu+Q+LSVGRUAke1POLzaTCFng==}
+  '@fontsource-variable/inter@6.0.1':
+    resolution: {integrity: sha512-VFakf7imBMTVCdtuReS2pq/Bg7oD+aN6iEl50LgA9Xtw8+IiI94JDRfTNhzbtSrOB5a30GddSB0xLOxqvaa8Hw==}
 
   '@fontsource/cinzel@6.0.0':
     resolution: {integrity: sha512-YiiMP0y+paE2QgqhYfGMp9GYe9k1r4tk8IUnrlHURlxZkTNb2p55YbbwgpM2tTqAHMepcXtybSLISQK5MlJy4w==}
 
-  '@fontsource/jetbrains-mono@6.0.0':
-    resolution: {integrity: sha512-S4DbTHiYD4Vt6i84EbC9TJPpk2WdanSxkNYrMvNhV0HW/mR3MWftWpsMNe2/7zwutbDrcsRuOfsl5ZSgnE/Olw==}
+  '@fontsource/jetbrains-mono@6.0.1':
+    resolution: {integrity: sha512-MDLianKJH5ftjBiobI6ZkzSiAbdjudgtSSw2EcNQcktx0mAYdhfcVa1fQIE91Fd0Ii9BU7kYCO1LlPbAZr6PKQ==}
 
   '@fontsource/unifrakturmaguntia@6.0.0':
     resolution: {integrity: sha512-YL06pWoKLsjr/WVX/JuGfh4JpTxkVWLwDHt38tiHQD96AG/q5k+sycuR3Udwhi+iWkcPKD8w8i7o3ObVk33yKw==}
@@ -2824,11 +2824,11 @@ snapshots:
 
   '@exodus/bytes@1.16.0': {}
 
-  '@fontsource-variable/inter@6.0.0': {}
+  '@fontsource-variable/inter@6.0.1': {}
 
   '@fontsource/cinzel@6.0.0': {}
 
-  '@fontsource/jetbrains-mono@6.0.0': {}
+  '@fontsource/jetbrains-mono@6.0.1': {}
 
   '@fontsource/unifrakturmaguntia@6.0.0': {}
 
