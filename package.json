@@ -62,9 +62,9 @@
         "prepare": "husky"
     },
     "dependencies": {
-        "@fontsource-variable/inter": "^6.0.0",
+        "@fontsource-variable/inter": "^6.0.1",
         "@fontsource/cinzel": "^6.0.0",
-        "@fontsource/jetbrains-mono": "^6.0.0",
+        "@fontsource/jetbrains-mono": "^6.0.1",
         "@fontsource/unifrakturmaguntia": "^6.0.0",
         "@vueuse/core": "^15.1.0",
         "pinia": "^4.1.1",
